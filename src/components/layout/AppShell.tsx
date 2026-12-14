@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 import {
   Bell,
   Blocks,
@@ -19,8 +20,17 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router";
 
-type NavItem = { label: string; to: string; icon: LucideIcon; end?: boolean };
-type NavGroup = { label: string; items: NavItem[] };
+type NavItem = {
+  label: string;
+  to: string;
+  icon: LucideIcon;
+  end?: boolean;
+};
+
+type NavGroup = {
+  label: string;
+  items: NavItem[];
+};
 
 const navGroups: NavGroup[] = [
   {
@@ -64,7 +74,10 @@ const pageNames: Record<string, string> = {
 function Brand() {
   return (
     <div className="brand-lockup">
-      <div className="brand-mark"><Building2 size={21} strokeWidth={2.2} /></div>
+      <div className="brand-mark">
+        <Building2 size={21} strokeWidth={2.2} />
+      </div>
+
       <div className="brand-text">
         <strong>HMHub</strong>
         <span>ENGENHARIA</span>
@@ -73,43 +86,76 @@ function Brand() {
   );
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({
+  onNavigate,
+}: {
+  onNavigate?: () => void;
+}) {
   return (
     <>
-      <div className="sidebar-brand"><Brand /></div>
+      <div className="sidebar-brand">
+        <Brand />
+      </div>
+
       <div className="workspace-switcher">
         <div className="workspace-avatar">HM</div>
-        <div className="workspace-copy"><strong>Meu escritório</strong><span>Espaço de trabalho</span></div>
+
+        <div className="workspace-copy">
+          <strong>Meu escritório</strong>
+          <span>Espaço de trabalho</span>
+        </div>
+
         <ChevronDown size={15} className="muted-icon" />
       </div>
+
       <nav className="side-navigation" aria-label="Navegação principal">
         {navGroups.map((group) => (
           <div className="nav-group" key={group.label}>
             <div className="nav-group-label">{group.label}</div>
+
             {group.items.map(({ label, to, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
                 onClick={onNavigate}
-                className={({ isActive }) => `nav-item${isActive ? " is-active" : ""}`}
+                className={({ isActive }) =>
+                  `nav-item${isActive ? " is-active" : ""}`
+                }
               >
                 <Icon size={18} strokeWidth={1.8} />
+
                 <span>{label}</span>
-                {to === "/laudos" && <span className="nav-count">12</span>}
+
+                {to === "/laudos" && (
+                  <span className="nav-count">12</span>
+                )}
               </NavLink>
             ))}
           </div>
         ))}
       </nav>
+
       <div className="sidebar-bottom">
         <div className="sidebar-help">
-          <div className="help-icon"><ShieldCheck size={17} /></div>
-          <div><strong>Seus documentos protegidos</strong><span>Área de trabalho privada</span></div>
+          <div className="help-icon">
+            <ShieldCheck size={17} />
+          </div>
+
+          <div>
+            <strong>Seus documentos protegidos</strong>
+            <span>Área de trabalho privada</span>
+          </div>
         </div>
+
         <div className="sidebar-profile">
           <div className="profile-avatar">AD</div>
-          <div className="profile-copy"><strong>Administrador</strong><span>Conta de demonstração</span></div>
+
+          <div className="profile-copy">
+            <strong>Administrador</strong>
+            <span>Conta de demonstração</span>
+          </div>
+
           <ChevronDown size={15} className="muted-icon" />
         </div>
       </div>
@@ -119,37 +165,91 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const location = useLocation();
-  const currentTitle = pageNames[location.pathname] ?? "HMHub Engenharia";
 
-  useEffect(() => setMobileOpen(false), [location.pathname]);
+  const location = useLocation();
+
+  const currentTitle =
+    pageNames[location.pathname] ?? "HMHub Engenharia";
+
+  function closeMobileMenu() {
+    setMobileOpen(false);
+  }
+
+  function openMobileMenu() {
+    setMobileOpen(true);
+  }
 
   return (
     <div className="app-shell">
-      <div className={`sidebar-backdrop${mobileOpen ? " is-visible" : ""}`} onClick={() => setMobileOpen(false)} />
-      <aside className={`sidebar${mobileOpen ? " sidebar-open" : ""}`}>
-        <SidebarContent onNavigate={() => setMobileOpen(false)} />
+      <div
+        className={`sidebar-backdrop${mobileOpen ? " is-visible" : ""}`}
+        onClick={closeMobileMenu}
+      />
+
+      <aside
+        className={`sidebar${mobileOpen ? " sidebar-open" : ""}`}
+      >
+        <SidebarContent onNavigate={closeMobileMenu} />
       </aside>
 
       <div className="app-main">
         <header className="topbar">
-          <button className="icon-button mobile-menu-trigger" aria-label="Abrir menu" onClick={() => setMobileOpen(true)}>
+          <button
+            className="icon-button mobile-menu-trigger"
+            aria-label="Abrir menu"
+            aria-expanded={mobileOpen}
+            onClick={openMobileMenu}
+          >
             <Menu size={21} />
           </button>
-          <div className="mobile-brand"><Brand /></div>
-          <div className="topbar-context"><span>HMHub Engenharia</span><span className="breadcrumb-divider">/</span><strong>{currentTitle}</strong></div>
+
+          <div className="mobile-brand">
+            <Brand />
+          </div>
+
+          <div className="topbar-context">
+            <span>HMHub Engenharia</span>
+            <span className="breadcrumb-divider">/</span>
+            <strong>{currentTitle}</strong>
+          </div>
+
           <div className="topbar-search">
             <Search size={17} />
-            <input aria-label="Buscar" placeholder="Buscar laudos, imóveis, clientes..." />
+
+            <input
+              aria-label="Buscar"
+              placeholder="Buscar laudos, imóveis, clientes..."
+            />
+
             <kbd>⌘ K</kbd>
           </div>
+
           <div className="topbar-actions">
-            <button className="icon-button notification-button" aria-label="Notificações"><Bell size={19} /><i /></button>
-            <div className="topbar-user"><div className="profile-avatar">AD</div><ChevronDown size={14} className="muted-icon" /></div>
+            <button
+              className="icon-button notification-button"
+              aria-label="Notificações"
+            >
+              <Bell size={19} />
+              <i />
+            </button>
+
+            <div className="topbar-user">
+              <div className="profile-avatar">AD</div>
+              <ChevronDown size={14} className="muted-icon" />
+            </div>
           </div>
         </header>
-        <main className="page-content"><Outlet /></main>
-        <footer className="app-footer"><span>HMHub Engenharia</span><span>Ambiente de desenvolvimento · Dados demonstrativos</span></footer>
+
+        <main className="page-content">
+          <Outlet />
+        </main>
+
+        <footer className="app-footer">
+          <span>HMHub Engenharia</span>
+          <span>
+            Ambiente de desenvolvimento · Dados demonstrativos
+          </span>
+        </footer>
       </div>
     </div>
   );

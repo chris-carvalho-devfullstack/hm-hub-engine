@@ -1,14 +1,14 @@
+
 {
   "name": "hm-hub",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
-    "build": "tsc -b && vite build",
+    "dev": "cf dev",
+    "build": "tsc -b && cf build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && cf deploy --prebuilt",
     "typecheck": "tsc -b --pretty"
   },
   "dependencies": {
@@ -26,6 +26,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.1.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
