@@ -1,0 +1,116 @@
+/* ============================================================
+   SIMIL CAIXA — MODO SOMENTE LAUDO
+   Mantém a sidebar e a topbar do HMHub; oculta apenas os controles
+   internos do editor e amplia a área de visualização do documento.
+   ============================================================ */
+
+.simil-editor.is-report-only {
+  gap: 0 !important;
+}
+
+.simil-editor.is-report-only .simil-editor-heading,
+.simil-editor.is-report-only > .simil-progress {
+  display: none !important;
+}
+
+.simil-editor.is-report-only .simil-editor-workspace.has-live-preview {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.simil-editor.is-report-only .simil-section-sidebar,
+.simil-editor.is-report-only .simil-editor-form {
+  display: none !important;
+}
+
+.simil-editor.is-report-only .simil-live-preview {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  grid-column: 1 / -1;
+  display: flex !important;
+  width: 100%;
+  height: calc(100dvh - 150px);
+  min-height: 460px;
+  max-height: none;
+  margin: 0;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.simil-editor.is-report-only .simil-preview-toolbar {
+  min-height: 54px;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
+}
+
+.simil-editor.is-report-only .simil-preview-toolbar h2 {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.simil-editor.is-report-only .simil-preview-toolbar p {
+  display: none !important;
+}
+
+.simil-editor.is-report-only .simil-report-only-exit {
+  flex: 0 0 auto;
+  min-height: 34px;
+  white-space: nowrap;
+}
+
+.simil-editor.is-report-only .simil-live-preview .simil-document-preview-scroll {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto !important;
+  max-height: none;
+  overflow-x: hidden !important;
+  overflow-y: auto;
+}
+
+.simil-editor.is-report-only .simil-live-preview .simil-document-preview-scroll > #preview {
+  box-sizing: border-box;
+  max-width: none !important;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+@media (max-width: 820px) {
+  .simil-editor.is-report-only .simil-live-preview {
+    height: calc(100dvh - 132px);
+    min-height: 380px;
+  }
+
+  .simil-editor.is-report-only .simil-preview-toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .simil-editor.is-report-only .simil-preview-toolbar {
+    gap: 7px;
+    padding: 7px 8px;
+  }
+
+  .simil-editor.is-report-only .simil-preview-toolbar h2 {
+    font-size: 12px;
+  }
+
+  .simil-editor.is-report-only .simil-report-only-exit {
+    min-height: 31px;
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 10px;
+  }
+}

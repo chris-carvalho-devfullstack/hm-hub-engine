@@ -32,6 +32,20 @@ import type {
   TemplateOptionDomain,
 } from "./types";
 import type { CoordinateFieldId } from "./coordinates";
+import {
+  formatAreaValue,
+  formatCountValue,
+  getAreaControlTotal,
+  getAreaControlValues,
+  getCountControlTotal,
+  getGarageControlValues,
+  getPavementControlValues,
+  type AreaControlId,
+} from "./areas";
+import { formatDivisionText, getDivisionState } from "./division";
+import { formatEquipmentText, getEquipmentState } from "./equipment";
+import { formatMatriculaDate, parseLegacyMatriculaState } from "./matricula";
+import { formatSimilCep, formatSimilOsNumber } from "./simil-field-formatters";
 
 export interface SimilFieldControlProps {
   readonly field: SimilFieldDefinition;
@@ -60,6 +74,100 @@ function toText(value: JsonValue | undefined): string {
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return String(value);
   if (Array.isArray(value)) return value.map((item) => toText(item)).join(", ");
   return "";
+}
+
+/**
+ * Constrói resumos legíveis para controles de diálogo a partir do estado real
+ * do formulário. Os modais estruturados gravam em vários campos canônicos e/ou
+ * chaves auxiliares; não se deve ler apenas values[field.id].
+ */
+function joinSummary(parts: readonly (string | null | undefined)[]): string {
+  return parts.map((part) => part?.trim() ?? "").filter(Boolean).join(" · ");
+}
+
+function getDialogSummary(field: DialogFieldDefinition, values: SimilFormState): string {
+  switch (field.dialog) {
+    case "count": {
+      if (field.id === "uic_pavimentos") {
+        const current = getPavementControlValues(values);
+        const items = [
+          ["Subsolos", current.basements],
+          ["Térreos", current.groundFloors],
+          ["Mezaninos", current.mezzanines],
+          ["Sobrelojas", current.upperFloors],
+          ["Outros pavimentos", current.otherFloors],
+          ["Coberturas", current.roofFloors],
+        ] as const;
+        const parts = items
+          .filter(([, value]) => value.trim() !== "")
+          .map(([label, value]) => `${label}: ${formatCountValue(value)}`);
+        const total = getCountControlTotal(values, "uic_pavimentos");
+        if (total !== null) parts.push(`Total: ${formatCountValue(total)} pavimento(s)`);
+        return parts.join(" · ");
+      }
+
+      if (field.id === "uic_vagas") {
+        const current = getGarageControlValues(values);
+        const items = [
+          ["Cobertas", current.covered],
+          ["Descobertas", current.uncovered],
+        ] as const;
+        const parts = items
+          .filter(([, value]) => value.trim() !== "")
+          .map(([label, value]) => `${label}: ${formatCountValue(value)}`);
+        const total = getCountControlTotal(values, "uic_vagas");
+        if (total !== null) parts.push(`Total: ${formatCountValue(total)} vaga(s)`);
+        return parts.join(" · ");
+      }
+
+      return toText(values[field.outputFieldId ?? field.id]);
+    }
+
+    case "area": {
+      const controlId = field.id as AreaControlId;
+      const current = getAreaControlValues(values, controlId);
+      const items = [
+        ["Privativa", current.privative],
+        ["Descontínua", current.discontinuous],
+        ["Comum", current.common],
+      ] as const;
+      const parts = items
+        .filter(([, value]) => value.trim() !== "")
+        .map(([label, value]) => `${label}: ${formatAreaValue(value)} m²`);
+      const total = getAreaControlTotal(values, controlId);
+      if (total !== null) parts.push(`Total: ${formatAreaValue(total)} m²`);
+      return parts.join(" · ");
+    }
+
+    case "matricula": {
+      const current = parseLegacyMatriculaState(values);
+      return joinSummary([
+        current.numero ? `Matrícula: ${current.numero}` : null,
+        current.oficio ? `Ofício: ${current.oficio}` : null,
+        current.uf ? `UF: ${current.uf}` : null,
+        current.cartorio ? `Cartório: ${current.cartorio}` : null,
+        current.comarca ? `Comarca: ${current.comarca}` : null,
+        current.data ? `Data: ${formatMatriculaDate(current.data)}` : null,
+        current.cnm ? `CNM: ${current.cnm}` : null,
+      ]);
+    }
+
+    case "division":
+      return formatDivisionText(getDivisionState(values));
+
+    case "equipment":
+      return formatEquipmentText(getEquipmentState(values));
+
+    case "groundFloorOccupancy":
+    case "requirements":
+    case "denialJustification":
+      return toText(values[field.outputFieldId ?? field.id]);
+
+    default: {
+      const exhaustive: never = field.dialog;
+      return exhaustive;
+    }
+  }
 }
 
 function isFieldVisible(field: SimilFieldDefinition, values: SimilFormState): boolean {
@@ -108,33 +216,6 @@ function FieldShell({
   );
 }
 
-/** Aplica a máscara incremental mantendo apenas os dígitos de entrada. */
-export function formatSimilOsNumber(raw: string): string {
-  const original = String(raw ?? "").trim();
-  if (!original) return "";
-  const parts = original.split("/");
-  const start = (parts[0] ?? "").replace(/\D/g, "").slice(0, 17);
-  let suffix = "";
-  if (parts.length > 1) {
-    const afterSlash = parts.slice(1).join("/").replace(/\D/g, "");
-    suffix = afterSlash.length >= 4 ? afterSlash.slice(4, 10) : "";
-  } else if (original.replace(/\D/g, "").length > 17) {
-    suffix = original.replace(/\D/g, "").slice(21, 27);
-  }
-
-  let formatted = start.slice(0, 4);
-  if (start.length > 4) formatted += `. ${start.slice(4, 8)}`.replace(". ", ".");
-  if (start.length > 8) formatted += `. ${start.slice(8, 17)}`.replace(". ", ".");
-  if (start.length === 17) {
-    formatted += "/2026";
-    for (let index = 0; index < 3; index += 1) {
-      if (suffix.length > index * 2) formatted += `.${suffix.slice(index * 2, index * 2 + 2)}`;
-    }
-  }
-  return formatted;
-}
-
-
 function parsePtBrNumber(value: string): number | null {
   const normalized = value.trim().replace(/\s/g, "").replace(/^R\$/i, "");
   if (!normalized) return null;
@@ -148,14 +229,6 @@ function parsePtBrNumber(value: string): number | null {
 
   const parsed = Number(numeric);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
-}
-
-/** Máscara de CEP aplicada pelo HTML original: 00.000-000. */
-export function formatSimilCep(raw: string): string {
-  const digits = String(raw ?? "").replace(/\D/g, "").slice(0, 8);
-  if (digits.length > 5) return digits.slice(0, 2) + "." + digits.slice(2, 5) + "-" + digits.slice(5);
-  if (digits.length > 2) return digits.slice(0, 2) + "." + digits.slice(2);
-  return digits;
 }
 
 function formatStoredCurrency(value: string): string {
@@ -597,8 +670,7 @@ export function SimilFieldControl(props: SimilFieldControlProps) {
     case "coordinate":
       return <CoordinateControl field={field} value={toText(currentValue)} onChange={(value) => props.onCoordinateChange(field.id as CoordinateFieldId, value)} />;
     case "dialog": {
-      const outputId = field.outputFieldId ?? field.id;
-      const summary = toText(values[outputId]);
+      const summary = getDialogSummary(field, values);
       return (
         <FieldShell field={field} error={error}>
           <div className="mt-1 flex min-h-10 items-center gap-2 rounded-md border border-[#dfe7e4] bg-white p-2">

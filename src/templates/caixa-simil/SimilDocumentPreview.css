@@ -1,0 +1,1143 @@
+
+#preview {
+  --blue:#001E62;
+--orange:#FF7500;
+--ink:#171717;
+--line:#343434;
+--soft:#eef4f8;
+--paper:#fff;
+--id-base-row:8mm;
+--coord-row-v14:11mm;
+--ua-row-height-v29:13mm;
+
+  --blue: #001E62;
+  --orange: #FF7500;
+  --secondary-blue: #418FDE;
+  --ink: #171717;
+  --line: #001E62;
+  --paper: #ffffff;
+  --soft: #eef4f8;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  background: #e9eef2;
+}
+
+@scope (#preview) {
+
+:root{--blue:#001E62;--orange:#FF7500;--ink:#171717;--line:#343434;--soft:#eef4f8;--paper:#fff}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#e9eef2;color:var(--ink)}.toolbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #c9d1d7;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap}.toolbar button,.filebtn{background:var(--blue);color:#fff;border:0;border-radius:4px;padding:9px 13px;font-weight:bold;cursor:pointer}.toolbar .secondary{background:#536b7b}.toolbar input[type=file]{display:none}.app{display:grid;grid-template-columns:minmax(360px,520px) minmax(800px,1fr);gap:18px;padding:18px}.form-panel{background:#fff;padding:16px;border-radius:6px;box-shadow:0 2px 10px #0002;max-height:calc(100vh - 86px);overflow:auto}.form-panel h1{font-size:18px;color:var(--blue);margin:0 0 4px}.hint{font-size:12px;color:#555;margin-bottom:14px}.group{border:1px solid #c7d1d8;margin:10px 0;border-radius:5px;overflow:hidden}.group h2{font-size:12px;background:var(--blue);color:#fff;margin:0;padding:8px;text-transform:uppercase}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}.field.full{grid-column:1/-1}.field label{display:block;font-size:10px;font-weight:bold;margin-bottom:3px}.field input,.field select,.field textarea{width:100%;font:12px Arial;padding:6px;border:1px solid #9aa9b3;border-radius:3px}.field textarea{min-height:56px;resize:vertical}.photos-input{padding:10px}.photo-card{display:grid;grid-template-columns:88px 1fr auto;gap:8px;align-items:center;border:1px solid #ccd5da;padding:6px;margin:6px 0}.photo-card img{width:88px;height:66px;object-fit:cover}.preview{overflow:auto}.page{width:210mm;min-height:297mm;background:var(--paper);margin:0 auto 18px;padding:10mm 11mm 10mm;box-shadow:0 2px 14px #0003;position:relative;page-break-after:always}.headtable{display:grid;grid-template-columns:1.1fr 1.1fr .8fr .55fr;border:1px solid var(--line);font-size:6.5pt}.headtable>div{min-height:8mm;border-left:1px solid var(--line);padding:1mm}.headtable>div:first-child{border-left:0}.headtable b{display:block;font-size:5.3pt}.titleline{font-size:7pt;font-weight:bold;margin-bottom:1mm}.modelno{float:right;font-weight:normal}.section{font-size:6.5pt;font-weight:bold;text-transform:uppercase;margin:2mm 0 .6mm}.grid{display:grid;border-top:1px solid var(--line);border-left:1px solid var(--line);font-size:5.7pt}.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c6{grid-template-columns:repeat(6,1fr)}.cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:.8mm;min-height:8mm;overflow-wrap:anywhere}.cell b{display:block;font-size:5pt}.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:span 4}.span6{grid-column:span 6}.tall{min-height:18mm}.xtall{min-height:33mm}.shade{background:#ddd}.value{font-size:6pt}.front-photo{height:45mm;width:100%;object-fit:contain;border:1px solid var(--line)}.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm}.report-photo{border:1px solid var(--line);break-inside:avoid}.report-photo img{display:block;width:100%;height:54mm;object-fit:contain;background:#f8f8f8}.caption{border-top:1px solid var(--line);min-height:7mm;padding:1mm;font-size:6pt}.footer{position:absolute;bottom:5mm;right:11mm;font-size:6pt}.verification{font-size:7pt;margin-top:8mm;border-top:1px solid #888;padding-top:2mm}@media print{body{background:#fff}.toolbar,.form-panel{display:none!important}.app{display:block;padding:0}.preview{overflow:visible}.page{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:297mm;overflow:hidden}.page:last-child{page-break-after:auto}}@media(max-width:1200px){.app{grid-template-columns:1fr}.form-panel{max-height:none}.preview{overflow-x:auto}}
+
+/* Justificativa integrada à manifestação, sem bordas próprias */
+.justificativa-negativa-inline{
+  border:0 !important;
+  border-right:0 !important;
+  border-bottom:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  margin-top:4px;
+  padding:0;
+  min-height:0;
+  white-space:pre-wrap;
+}
+
+/* v68.60 — manifestação e justificativa sem qualquer moldura própria */
+#preview .manifestacao-garantia-sem-borda,
+#preview .manifestacao-garantia-sem-borda *{
+  border:none !important;
+  border-top:none !important;
+  border-right:none !important;
+  border-bottom:none !important;
+  border-left:none !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+#preview .manifestacao-garantia-sem-borda{
+  min-height:10mm;
+  padding:.6mm;
+  white-space:normal;
+}
+#preview .manifestacao-garantia-sem-borda .justificativa-negativa-inline{
+  margin-top:1mm;
+  padding:0;
+  min-height:0;
+  white-space:pre-wrap;
+}
+
+/* v68.61 — borda externa original preservada; justificativa como texto na mesma célula */
+#preview .sg.manifestacao-row-v687 > .manifestacao-garantia-conteudo{
+  min-height:10mm;
+  padding:.6mm;
+  white-space:normal;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+#preview .sg.manifestacao-row-v687 > .manifestacao-garantia-conteudo br{
+  display:block;
+  content:"";
+  margin-top:1mm;
+}
+
+
+/* Malha do laudo: somente bordas laterais e inferiores por celula. */
+#preview .grid, #preview .sg, #preview .id-row,
+#preview .coord-inputs, #preview .coord-line-v12,
+#preview .coord-values-v12, #preview .ua-row-v27,
+#preview .ua28-row { border-top: 0 !important; }
+
+#preview .predio-cabecalho-v38 > div b{white-space:nowrap}
+
+/* Separacao vertical entre as linhas de celulas do laudo: 3 pontos. */
+#preview .sg { row-gap: 3pt !important; }
+
+#preview .sg.min-row-62{grid-auto-rows:minmax(10mm,auto)}#preview .sg.min-row-62 > div{min-height:10mm;box-sizing:border-box}
+#preview .min-field-10mm{min-height:10mm!important;box-sizing:border-box}
+
+/* Ocultar numeracao no rodape, mantendo o campo Folha no cabecalho. */
+#preview .simil-footer, #preview .footer { display:none !important; }
+/* Remover a linha inferior do titulo da celula Acabamentos. */
+#preview .ua28-acab-title, #preview .ua-acab-title { border-bottom:0 !important; }
+
+
+#preview .terreo-click{min-width:0;cursor:pointer;display:flex;min-height:10mm}
+#preview .terreo-click>div{width:100%;box-sizing:border-box}
+#preview .terreo-click:hover{outline:1px solid #0078d4}
+#terreo-modal-v53{position:fixed;inset:0;background:#0008;z-index:999999;display:none;align-items:center;justify-content:center;padding:18px}
+#terreo-modal-v53[aria-hidden="false"]{display:flex}
+#terreo-modal-v53 .terreo-dialog{background:white;color:#222;border-radius:9px;padding:20px;max-width:420px;width:100%;box-shadow:0 8px 32px #0004;font:14px Arial}
+#terreo-modal-v53 label{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}
+#terreo-modal-v53 input{width:16px;height:16px}
+#terreo-modal-v53 .terreo-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+#terreo-modal-v53 button{padding:8px 14px;cursor:pointer}
+@media print{#terreo-modal-v53{display:none!important}.terreo-click{outline:none!important}}
+
+
+#preview .multi-select-v55{cursor:pointer;min-width:0}
+#preview .multi-select-v55:hover,#preview .multi-select-v55:focus{outline:1px solid #0078d4;outline-offset:-1px}
+#multi-modal-v55{position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#multi-modal-v55[aria-hidden="false"]{display:flex}
+#multi-modal-v55 .multi-dialog{width:min(420px,100%);max-height:90vh;overflow:auto;padding:20px;background:white;color:#222;border-radius:8px;box-shadow:0 10px 35px #0005;font:14px Arial}
+#multi-modal-v55 label{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}
+#multi-modal-v55 label input{width:16px;height:16px}
+#multi-modal-v55 .multi-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#multi-modal-v55 button{padding:7px 14px;cursor:pointer}
+@media print{#multi-modal-v55{display:none!important}}
+
+
+
+@media print{
+ html,body{margin:0!important;padding:0!important;background:white!important}
+ .toolbar,.form-panel{display:none!important}
+ .app,.preview,#preview{display:block!important;overflow:visible!important;margin:0!important;padding:0!important;width:auto!important}
+ .page{box-sizing:border-box!important;width:210mm!important;height:296mm!important;min-height:0!important;max-height:296mm!important;padding:8mm 12.5mm 9mm!important;margin:0!important;box-shadow:none!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important}
+ .page:last-child{break-after:auto!important;page-break-after:auto!important}
+}
+
+
+/* v68.2 — escopo exclusivo: Características do Imóvel > Unidade Avalianda. */
+#preview .sg.ua-row{border-top:0!important;outline:0!important;box-shadow:none!important;gap:0!important}
+#preview .sg.ua-row>div{border:0!important;outline:0!important;box-shadow:none!important}
+#preview .sg.ua-row>div+div{border-left:.15pt solid #111!important}
+/* Três primeiras faixas: preserva o tratamento aprovado, inclusive Acabamentos. */
+#preview .sg.ua-standard{border-left:.15pt solid #111!important;border-right:.15pt solid #111!important;border-bottom:.15pt solid #111!important}
+/* Áreas, Vagas e Divisão Interna: fechamento pertence somente às células,
+   eliminando a soma entre borda do contêiner e borda da última célula. */
+#preview .sg.ua-cell-closed{border-left:.15pt solid #111!important;border-right:0!important;border-bottom:0!important}
+#preview .sg.ua-cell-closed>div{border-bottom:.15pt solid #111!important}
+#preview .sg.ua-cell-closed>div:last-child{border-right:.15pt solid #111!important}
+
+
+/* v68.3 — escopo exclusivo da seção Prédio. */
+#preview .sg.predio-row-v683{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  gap:0!important;
+}
+#preview .sg.predio-row-v683>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#preview .sg.predio-row-v683>div+div{
+  border-left:.15pt solid #111!important;
+}
+/* O campo clicável do térreo contém uma caixa interna; a moldura pertence à grade. */
+#preview .sg.predio-row-v683>.terreo-click>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+
+/* v68.4 — escopo exclusivo da seção Empreendimento/Condomínio. */
+#preview .sg.emp-row-v684{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  gap:0!important;
+}
+#preview .sg.emp-row-v684>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#preview .sg.emp-row-v684>div+div{
+  border-left:.15pt solid #111!important;
+}
+/* Infraestrutura possui uma caixa interna; a moldura pertence somente à grade. */
+#preview .sg.emp-row-v684>div>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+
+/* v68.5 — escopo exclusivo da seção Terreno. */
+#preview .sg.terreno-row-v685{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  gap:0!important;
+}
+#preview .sg.terreno-row-v685>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#preview .sg.terreno-row-v685>div+div{
+  border-left:.15pt solid #111!important;
+}
+
+
+/* v68.6 — escopo exclusivo de Patologias e Deficiências. */
+#preview .sg.patologias-row-v686{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  gap:0!important;
+}
+#preview .sg.patologias-row-v686>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#preview .sg.patologias-row-v686>div+div{
+  border-left:.15pt solid #111!important;
+}
+
+
+/* v68.7 — escopo exclusivo da seção Manifestação sobre aceitação como garantia. */
+#preview .sg.manifestacao-row-v687{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  gap:0!important;
+}
+#preview .sg.manifestacao-row-v687>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#preview .sg.manifestacao-row-v687>div+div{
+  border-top:.15pt solid #111!important;
+}
+
+
+/* v68.8 — escopo exclusivo de Diagnóstico Resumido de Mercado. */
+#preview .sg.diagnostico-mercado-row-v688{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  gap:0!important;
+}
+#preview .sg.diagnostico-mercado-row-v688>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#preview .sg.diagnostico-mercado-row-v688>div+div{
+  border-left:.15pt solid #111!important;
+}
+
+
+/* v68.9 — escopo exclusivo da seção Especificações. */
+#preview .sg.especificacoes-row-v689{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  gap:0!important;
+}
+#preview .sg.especificacoes-row-v689>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#preview .sg.especificacoes-row-v689>div+div{
+  border-left:.15pt solid #111!important;
+}
+
+
+/* v68.10 — escopo exclusivo da seção Resultados. Uma linha = um responsável. */
+#preview .sg.resultados-cabecalho-v6810,
+#preview .sg.resultados-global-v6810,
+#preview .sg.resultados-itemizada-v6810,
+#preview .sg.resultados-limites-v6810{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important; box-shadow:none!important; gap:0!important;
+}
+#preview .sg.resultados-cabecalho-v6810>div,
+#preview .sg.resultados-global-v6810>div,
+#preview .sg.resultados-itemizada-v6810>div,
+#preview .sg.resultados-limites-v6810>div{
+  border:0!important; outline:0!important; box-shadow:none!important;
+}
+#preview .sg.resultados-cabecalho-v6810>div+div,
+#preview .sg.resultados-global-v6810>div+div,
+#preview .sg.resultados-limites-v6810>div+div{
+  border-left:.15pt solid #111!important;
+}
+/* Única divisória horizontal interna entre Avaliação Itemizada e Valor de avaliação. */
+#preview .sg.resultados-itemizada-v6810>div+div{
+  border-top:.15pt solid #111!important;
+}
+/* A borda inferior do bloco anterior é a borda superior do seguinte. */
+#preview .sg.resultados-limites-v6810{border-top:0!important;}
+
+
+/* v68.11 — escopo exclusivo da grade de Signatários. */
+#preview .sg.signatarios-row-v6811{
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  outline:0!important; box-shadow:none!important; gap:0!important;
+}
+#preview .sg.signatarios-row1-v6811{
+  border-top:0!important;
+  border-bottom:.15pt solid #111!important;
+}
+#preview .sg.signatarios-row2-v6811{
+  border-top:0!important;
+  border-bottom:.15pt solid #111!important;
+}
+#preview .sg.signatarios-row-v6811>div{
+  border:0!important; outline:0!important; box-shadow:none!important;
+}
+#preview .sg.signatarios-row-v6811>div+div{
+  border-left:.15pt solid #111!important;
+}
+
+
+/* v68.12 — escopo exclusivo de DOCUMENTOS REFERENTE AO IMÓVEL E/OU AO TRABALHO. */
+#preview .sg.documentos-row-v6812{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  gap:0!important;
+}
+#preview .sg.documentos-row-v6812>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+
+/* v68.13 — escopo exclusivo de INFORMAÇÕES COMPLEMENTARES. */
+#preview .sg.informacoes-row-v6813{
+  border-top:0!important;
+  border-left:.15pt solid #111!important;
+  border-right:.15pt solid #111!important;
+  border-bottom:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  gap:0!important;
+}
+#preview .sg.informacoes-row-v6813>div{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+
+/* v68.14 — escopo exclusivo do RELATÓRIO FOTOGRÁFICO.
+   Cada moldura é desenhada somente pelo cartão; a legenda desenha apenas
+   a divisória horizontal. Assim não há bordas concorrentes. */
+#preview .photo-grid{gap:2mm!important;}
+#preview .report-photo{
+  border:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+  break-inside:avoid!important;
+}
+#preview .report-photo img,
+#preview .report-photo > div:not(.caption){
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#preview .report-photo .caption{
+  border:0!important;
+  border-top:.15pt solid #111!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+@media print{
+  .photo-grid{gap:2mm!important;}
+  .report-photo{border:.15pt solid #111!important;outline:0!important;box-shadow:none!important;}
+  .report-photo img,.report-photo > div:not(.caption){border:0!important;outline:0!important;box-shadow:none!important;}
+  .report-photo .caption{border:0!important;border-top:.15pt solid #111!important;outline:0!important;box-shadow:none!important;}
+}
+
+
+#preview .simil-section.asset-subtitle{font-size:12px!important;font-weight:700!important;text-decoration:none!important;margin-top:8px!important;padding-top:2px!important}
+
+
+#preview .avaliacao-global-equacao{
+ display:grid!important;grid-template-columns:22% 4% 22% 4% 48%!important;
+ align-items:stretch;gap:0;margin:.7mm 0 1.2mm;width:100%;box-sizing:border-box;
+}
+#preview .avaliacao-global-bloco{border:.3mm solid #111;display:grid;grid-template-rows:auto auto;min-width:0;background:#fff}
+#preview .avaliacao-global-rotulo{font:700 7.5pt Arial;text-align:center;padding:1.2mm .8mm;border-bottom:.3mm solid #111;line-height:1.05}
+#preview .avaliacao-global-valor{font:400 8.5pt Arial;text-align:center;padding:1.25mm .8mm;line-height:1.05;white-space:nowrap}
+#preview .avaliacao-global-operador{display:flex;align-items:center;justify-content:center;font:700 12pt Arial;border:0!important;padding:0!important;background:transparent!important}
+#preview .avaliacao-global-resultado .avaliacao-global-valor{font-weight:400;font-size:8.5pt}
+@media print{
+ #preview .avaliacao-global-equacao{display:grid!important;grid-template-columns:22% 4% 22% 4% 48%!important;break-inside:avoid;page-break-inside:avoid}
+}
+
+
+/* Avaliação Itemizada: reduz a altura do campo, preservando expansão quando houver conteúdo. */
+#preview .sg.resultados-itemizada-v6810 > div:first-child{
+  min-height:10mm!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+}
+@media print{
+  #preview .sg.resultados-itemizada-v6810 > div:first-child{
+    min-height:10mm!important;
+    height:auto!important;
+  }
+}
+
+
+/* Signatários: células com altura mínima de 10 mm e expansão automática. */
+#preview .sg.signatarios-row-v6811 > div{
+  min-height:10mm!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+}
+@media print{
+  #preview .sg.signatarios-row-v6811 > div{
+    min-height:10mm!important;
+    height:auto!important;
+  }
+}
+
+
+/* Aproxima o quadro do título SIGNATÁRIOS, sem alterar os demais títulos. */
+#preview .signatarios-titulo-v6826{
+  margin-bottom:1mm!important;
+  padding-bottom:0!important;
+  min-height:0!important;
+  height:auto!important;
+}
+#preview .signatarios-titulo-v6826 + .signatarios-row1-v6811{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+@media print{
+  #preview .signatarios-titulo-v6826{margin-bottom:1mm!important;min-height:0!important;height:auto!important;}
+  #preview .signatarios-titulo-v6826 + .signatarios-row1-v6811{margin-top:0!important;}
+}
+
+
+/* Valor de Avaliação em uma única linha: rótulo à esquerda, moeda centralizada e extenso na sequência. */
+#preview .valor-avaliacao-linha-v6827{
+  display:grid!important;
+  grid-template-columns:24% 24% 52%!important;
+  align-items:center!important;
+  min-height:10mm!important;
+  height:auto!important;
+  padding:0 1.2mm!important;
+  box-sizing:border-box!important;
+  background:#ddd!important;
+  white-space:nowrap!important;
+}
+#preview .valor-avaliacao-rotulo-v6827{text-align:left!important;font-weight:700!important;}
+#preview .valor-avaliacao-moeda-v6827{text-align:center!important;font-weight:400!important;}
+#preview .valor-avaliacao-extenso-v6827{text-align:left!important;font-weight:400!important;overflow:hidden;text-overflow:ellipsis;}
+@media print{
+  #preview .valor-avaliacao-linha-v6827{display:grid!important;grid-template-columns:24% 24% 52%!important;white-space:nowrap!important;}
+}
+
+
+/* Campo integralmente em negrito; moeda e extenso unidos por um único espaço simples. */
+#preview .valor-avaliacao-linha-v6827{
+  grid-template-columns:24% 76%!important;
+  font-weight:700!important;
+}
+#preview .valor-avaliacao-linha-v6827 > span{font-weight:700!important;}
+#preview .valor-avaliacao-resultado-v6828{
+  text-align:center!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+@media print{
+  #preview .valor-avaliacao-linha-v6827{grid-template-columns:24% 76%!important;font-weight:700!important;}
+  #preview .valor-avaliacao-resultado-v6828{font-weight:700!important;white-space:nowrap!important;}
+}
+
+
+/* Amplia a tipografia do campo Valor de Avaliação. */
+#preview .valor-avaliacao-linha-v6827,
+#preview .valor-avaliacao-linha-v6827 > span{
+  font-size:12px!important;
+  line-height:1.2!important;
+}
+/* Valores-limite em moeda, centralizados nos dois eixos. */
+#preview .limite-monetario-v6829{
+  display:grid!important;
+  grid-template-rows:auto 1fr!important;
+  min-height:10mm!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+#preview .limite-monetario-v6829 > b{
+  display:block!important;
+  padding:1mm 1.2mm .5mm!important;
+  text-align:left!important;
+}
+#preview .limite-monetario-v6829 > span{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  width:100%!important;
+  min-height:5mm!important;
+  padding:.5mm 1.2mm 1mm!important;
+  box-sizing:border-box!important;
+}
+@media print{
+  #preview .valor-avaliacao-linha-v6827,
+  #preview .valor-avaliacao-linha-v6827 > span{font-size:12px!important;}
+  #preview .limite-monetario-v6829 > span{display:flex!important;align-items:center!important;justify-content:center!important;}
+}
+
+
+.matricula-trigger-v6830{padding:9px 14px;border:1px solid #0067b1;background:#0067b1;color:#fff;border-radius:4px;cursor:pointer;font-weight:700}
+.matricula-resumo-v6830{margin-top:6px;font-size:12px;color:#333;white-space:normal}
+.matricula-modal-v6830{width:min(720px,92vw);border:0;border-radius:8px;padding:20px;box-shadow:0 12px 40px #0006}
+.matricula-modal-v6830::backdrop{background:#0007}.matricula-modal-v6830 h2{margin:0 0 16px;font:700 18px Arial}
+.matricula-grid-v6830{display:grid;grid-template-columns:1fr 1fr;gap:12px}.matricula-grid-v6830 label{font:700 12px Arial}.matricula-grid-v6830 input{display:block;width:100%;margin-top:4px;padding:8px;box-sizing:border-box;font:14px Arial}.full-v6830{grid-column:1/-1}.matricula-actions-v6830{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.matricula-actions-v6830 button{padding:8px 14px}
+@media(max-width:600px){.matricula-grid-v6830{grid-template-columns:1fr}.full-v6830{grid-column:auto}}@media print{.matricula-modal-v6830{display:none!important}}
+
+
+.matricula-campo-v6831{width:100%;box-sizing:border-box;cursor:pointer;background:#fff;color:#111;}
+.matricula-campo-v6831[readonly]{opacity:1;}
+
+
+/* v68.34 — Documentos com metade da altura anterior; Equação com a mesma altura. */
+#preview .sg.altura-reduzida-v6834 > .r4{
+  min-height:30mm !important;
+}
+#preview .sg.equacao-row-v6834{
+  border-top:0 !important;
+  border-left:.15pt solid #111 !important;
+  border-right:.15pt solid #111 !important;
+  border-bottom:.15pt solid #111 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  gap:0 !important;
+}
+#preview .sg.equacao-row-v6834 > div{
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+
+
+#preview .assinaturas-v6837{
+  margin-top:30mm !important;
+  font-family:Arial,sans-serif !important;
+  font-size:8pt !important;
+  line-height:1.25 !important;
+}
+#preview .assinaturas-v6837 > div{
+  padding-top:1.2mm !important;
+}
+@media print{
+  #preview .assinaturas-v6837{margin-top:30mm !important;font-size:8pt !important;}
+}
+
+
+#preview .assinatura-data-v6838{position:relative;padding-top:0 !important;}
+#preview .data-emissao-assinatura-v6838{display:block;height:5mm;line-height:5mm;font-size:8pt;white-space:nowrap;}
+#preview .linha-assinatura-v6838{border-top:.25mm solid #111;width:100%;height:1.2mm;}
+@media print{#preview .data-emissao-assinatura-v6838{font-size:8pt !important;}}
+
+
+#preview .assinaturas-v6837{align-items:start !important;}
+#preview .assinatura-item-v6839{display:grid !important;grid-template-rows:5mm 1.2mm auto !important;padding-top:0 !important;align-self:start !important;}
+#preview .assinatura-conteudo-v6839{display:block !important;height:5mm !important;line-height:5mm !important;font-size:8pt !important;white-space:nowrap !important;}
+#preview .linha-assinatura-v6839{border-top:.25mm solid #111 !important;width:100% !important;height:1.2mm !important;box-sizing:border-box !important;}
+@media print{#preview .assinatura-item-v6839{grid-template-rows:5mm 1.2mm auto !important;}#preview .assinatura-conteudo-v6839{font-size:8pt !important;}}
+
+
+.photo-file-input-v6840{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;pointer-events:none!important;}
+.photo-help-v6840{margin:8px 0 10px;padding:8px 10px;border-left:3px solid #0067b1;background:#eef6fb;color:#223;font-size:12px;line-height:1.35;}
+.photo-caption-field-v6840{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;}
+.photo-caption-field-v6840 label{font-size:12px;font-weight:700;color:#222;}
+.photo-caption-field-v6840 input{width:100%;box-sizing:border-box;}
+
+
+#preview .report-photo{overflow:hidden!important;box-sizing:border-box!important}#preview .report-photo img{display:block!important;width:100%!important;height:54mm!important;max-width:100%!important;max-height:54mm!important;object-fit:contain!important;object-position:center!important;box-sizing:border-box!important}
+.photo-card{grid-template-columns:24px 88px minmax(0,1fr) auto!important;align-items:center;transition:opacity .15s,border-color .15s,background .15s}.photo-card>img{width:88px!important;height:66px!important;object-fit:contain!important}.photo-drag-handle-v6842{cursor:grab;font-size:22px;text-align:center;user-select:none;color:#555}.photo-drag-handle-v6842:active{cursor:grabbing}.photo-dragging-v6842{opacity:.42}.photo-drop-target-v6842{border:2px dashed #0067b1!important;background:#eef6fb!important}.photo-actions-v6842{display:flex;flex-direction:column;gap:4px}.photo-actions-v6842 button:disabled{opacity:.4;cursor:not-allowed}.photo-help-v6840:after{content:" Você também pode arrastar uma fotografia para alterar sua posição.";font-weight:700}
+@media print{#preview .report-photo img{height:54mm!important;max-height:54mm!important;object-fit:contain!important}}
+
+
+/* A barra permanece visível; formulário e laudo usam toda a altura restante e rolam de forma independente. */
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column}
+.toolbar{position:relative;flex:0 0 auto}
+.app{flex:1 1 auto;min-height:0;height:auto;overflow:hidden;align-items:stretch}
+.form-panel{height:100%;max-height:none;min-height:0;overflow-y:auto;overflow-x:hidden}
+.preview{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
+.photo-actions-v6842{display:flex;align-items:center;justify-content:center}
+@media(max-width:1200px){html,body{overflow:auto;height:auto}body{display:block}.app{height:auto;overflow:visible}.form-panel{height:auto;max-height:none;overflow:visible}.preview{height:auto;overflow-x:auto}}
+@media print{html,body{height:auto!important;overflow:visible!important}body{display:block!important}.app{height:auto!important;overflow:visible!important}.preview{height:auto!important;overflow:visible!important}}
+
+
+.hint-institucional-v6845{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  box-sizing:border-box;
+  gap:16px;
+}
+.hint-institucional-v6845 span:first-child{text-align:left;font-weight:600;}
+.hint-institucional-v6845 span:last-child{text-align:right;font-weight:700;white-space:nowrap;}
+
+
+.instructions-modal-v6846{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(15,35,50,.62);z-index:10000;box-sizing:border-box}
+.instructions-modal-v6846.is-open{display:flex}
+.instructions-dialog-v6846{width:min(980px,96vw);max-height:88vh;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;color:#172b3a}
+.instructions-header-v6846{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:#001E62;color:#fff}
+.instructions-header-v6846 h2{margin:0;font-size:22px}
+.instructions-close-v6846{border:0!important;background:transparent!important;color:#fff!important;font-size:28px!important;line-height:1!important;padding:2px 8px!important;cursor:pointer}
+.instructions-body-v6846{padding:18px 20px 22px;overflow:auto}
+.instructions-body-v6846 table{width:100%;border-collapse:collapse;font-size:15px}
+.instructions-body-v6846 th,.instructions-body-v6846 td{border:1px solid #c8d3dc;padding:11px 12px;text-align:left;vertical-align:top;line-height:1.42}
+.instructions-body-v6846 th{background:#e8f1f8;font-weight:700}
+.instructions-body-v6846 th:first-child,.instructions-body-v6846 td:first-child{width:29%;font-weight:700;white-space:nowrap}
+.instructions-footer-v6846{display:flex;justify-content:flex-end;padding:12px 20px 16px;border-top:1px solid #d5dde3;background:#f6f8fa}
+@media(max-width:700px){.instructions-modal-v6846{padding:8px}.instructions-dialog-v6846{max-height:96vh}.instructions-body-v6846{padding:10px}.instructions-body-v6846 table,.instructions-body-v6846 tbody,.instructions-body-v6846 tr,.instructions-body-v6846 td{display:block}.instructions-body-v6846 thead{display:none}.instructions-body-v6846 tr{border:1px solid #c8d3dc;margin-bottom:10px}.instructions-body-v6846 td{border:0;width:auto!important;white-space:normal!important}.instructions-body-v6846 td:first-child{background:#e8f1f8}}
+@media print{.instructions-modal-v6846,#btnInstructions{display:none!important}}
+
+
+:root{
+  --blue:#001E62;       /* Pantone 2758 C — equivalente digital aproximado */
+  --orange:#FF7500;     /* Pantone 2018 C — equivalente digital aproximado */
+  --secondary-blue:#418FDE; /* Pantone 279 C — equivalente digital aproximado */
+}
+/* Ações primárias e cabeçalho da janela de instruções */
+.toolbar button:not(.secondary),
+.toolbar .filebtn:not(.secondary),
+.instructions-header-v6846{background:#001E62;color:#fff}
+/* Controles que antes eram cinza */
+.toolbar .secondary,
+.toolbar .filebtn.secondary{background:#418FDE;color:#fff}
+/* Mantém a ação de destaque em laranja */
+.toolbar .orange,
+.toolbar button.orange,
+.toolbar .active.orange{background:#FF7500;color:#111}
+/* Instruções permanece como último item, à direita */
+#btnInstructions{order:999;margin-left:auto;background:#418FDE;color:#fff}
+@media(max-width:900px){#btnInstructions{margin-left:0}}
+
+
+/* Paleta Pantone aplicada a modais, diálogos e telas auxiliares */
+.req-modal-head,
+.instructions-header-v6846,
+.matricula-modal-v6830 .modal-header,
+.multi-dialog > header,
+.terreo-dialog > header,
+.room-modal > header,
+[role="dialog"] .modal-header,
+[role="dialog"] .dialog-header{
+  background:#001E62 !important;color:#fff !important;border-color:#001E62 !important;
+}
+.req-modal button:not(.danger),
+.room-modal button:not(.danger),
+.multi-modal button:not(.danger),
+.matricula-modal-v6830 button:not(.danger),
+.terreo-dialog button:not(.danger),
+.instructions-modal-v6846 button:not(.instructions-close-v6846),
+[role="dialog"] button:not(.danger):not(.close){
+  background:#418FDE !important;color:#fff !important;border-color:#418FDE !important;
+}
+.req-modal button.primary,
+.room-modal button.primary,
+.multi-modal button.primary,
+.matricula-modal-v6830 button.primary,
+.terreo-dialog button.primary,
+[role="dialog"] button.primary{
+  background:#001E62 !important;color:#fff !important;border-color:#001E62 !important;
+}
+.req-modal .active,.room-modal .active,.multi-modal .active,
+.matricula-modal-v6830 .active,.terreo-dialog .active,
+[role="dialog"] .active{
+  background:#FF7500 !important;border-color:#FF7500 !important;color:#111 !important;
+}
+.req-modal input:focus,.req-modal select:focus,.req-modal textarea:focus,
+.room-modal input:focus,.room-modal select:focus,.room-modal textarea:focus,
+.multi-modal input:focus,.multi-modal select:focus,.multi-modal textarea:focus,
+.matricula-modal-v6830 input:focus,.matricula-modal-v6830 select:focus,.matricula-modal-v6830 textarea:focus,
+.terreo-dialog input:focus,.terreo-dialog select:focus,.terreo-dialog textarea:focus{
+  border-color:#418FDE !important;box-shadow:0 0 0 2px rgba(65,143,222,.2) !important;
+}
+
+
+.watermark-emergencial-v6850{display:none}
+@media print{
+  body.watermark-dez-2026 .watermark-emergencial-v6850{
+    display:flex !important;
+    position:fixed;
+    inset:0;
+    z-index:2147483646;
+    pointer-events:none;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  body.watermark-dez-2026 .watermark-emergencial-v6850__texto{
+    width:125vw;
+    transform:rotate(-35deg);
+    transform-origin:center;
+    color:rgba(192,0,0,.10) !important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+    font:700 29pt/1.18 Arial,sans-serif;
+    letter-spacing:.8px;
+    text-align:center;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  body.watermark-dez-2026 .watermark-emergencial-v6850__texto span{
+    display:block;
+    font-size:17pt;
+    margin-top:4mm;
+  }
+}
+
+
+#modalJustNegativa{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,30,98,.38);z-index:2147483645;padding:20px}
+#modalJustNegativa.aberto{display:flex}
+#modalJustNegativa .jn-caixa{width:min(980px,96vw);max-height:90vh;background:#fff;border-radius:10px;box-shadow:0 18px 55px rgba(0,0,0,.3);overflow:hidden}
+#modalJustNegativa .jn-topo{display:flex;justify-content:space-between;align-items:center;background:#001E62;color:#fff;padding:13px 18px;font-weight:700;font-size:17px}
+#modalJustNegativa .jn-fechar{border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer}
+#modalJustNegativa .jn-corpo{padding:16px 20px;max-height:66vh;overflow:auto}
+#modalJustNegativa .jn-opcao{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;color:#17233b;line-height:1.3;cursor:pointer}
+#modalJustNegativa .jn-opcao:hover{background:#eef6fc}
+#modalJustNegativa .jn-opcao input{margin-top:2px;accent-color:#001E62;flex:0 0 auto}
+#modalJustNegativa .jn-acoes{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid #d7e1eb}
+#modalJustNegativa .jn-acoes button{border:0;border-radius:5px;padding:9px 18px;font-weight:700;cursor:pointer}
+#modalJustNegativa .jn-cancelar{background:#418FDE;color:#001E62}
+#modalJustNegativa .jn-aplicar{background:#FF7500;color:#fff}
+#justGarantia{cursor:pointer;background:#fff}
+@media print{#modalJustNegativa{display:none!important}}
+
+.uic-group-cell{padding:0!important;min-width:0}.uic-group-title{display:block;padding:3px 5px;text-align:center;border-bottom:0}.uic-subgrid{display:grid;min-width:0}.uic-subcell{min-width:0;padding:3px 5px;border-right:.25mm solid #111;overflow-wrap:anywhere}.uic-subcell:last-child{border-right:0}.uic-subcell b{display:block;font-size:inherit}.uic-subcell .value{display:block;min-height:1em}
+
+/* Unified grid: outer frame belongs to the row, never to nested cells. */
+#preview .sg.uic-row{border-top:0!important;border-left:.25mm solid #111!important;border-right:.25mm solid #111!important;border-bottom:.25mm solid #111!important;gap:0!important;outline:0!important;box-shadow:none!important}
+#preview .sg.uic-row+.sg.uic-row{border-top:0!important}
+#preview .sg.uic-row>.uic-group-cell{border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;min-width:0!important}
+#preview .sg.uic-row>.uic-group-cell:not(:last-child){border-right:.25mm solid #111!important}
+#preview .sg.uic-row>.uic-group-cell .uic-group-title{border:0!important;outline:0!important;box-shadow:none!important;padding:3px 5px 0!important;text-align:center}
+#preview .sg.uic-row>.uic-group-cell .uic-subgrid{border:0!important;outline:0!important;box-shadow:none!important;gap:0!important}
+#preview .sg.uic-row>.uic-group-cell .uic-subcell{border:0!important;outline:0!important;box-shadow:none!important;padding:3px 5px!important;min-width:0!important}
+#preview .sg.uic-row>.uic-group-cell .uic-subcell:not(:last-child){border-right:.25mm solid #111!important}
+/* Standard cells retain only their interior right boundaries. */
+#preview .sg.uic-row>div:not(.uic-group-cell){border-bottom:0!important}
+#preview .sg.uic-row>div:last-child{border-right:0!important}
+#preview .page:nth-child(2) .uic-division-row>div{min-height:17mm!important}
+#preview .page:nth-child(2) .uic-continuation>.uic-group-cell{min-height:11mm!important}
+#preview .page:first-child .uic-row>div{min-height:9mm}
+#preview .page:first-child .uic-row>.uic-group-cell{min-height:11mm}
+#preview .uic-terrain-sides>div{min-height:12mm!important}
+
+.uic-date-control{display:flex;align-items:center;gap:4px;width:100%}.uic-date-control>input:first-child{min-width:0;flex:1}.uic-native-date{width:35px!important;min-width:35px!important;max-width:35px!important;padding:1px!important;cursor:pointer;color:transparent!important;font-size:0!important}.uic-native-date::-webkit-calendar-picker-indicator{opacity:1;cursor:pointer;width:20px;height:20px;margin:0}
+#uic-area-dialog{border:1px solid #aab6c6;border-radius:10px;padding:0;width:min(440px,calc(100vw - 28px));max-height:90vh;color:#18335b;box-shadow:0 15px 55px #0005}#uic-area-dialog::backdrop{background:#001b3a77}.uic-area-modal{padding:22px;display:grid;gap:16px}.uic-area-modal h3{margin:0;font-size:18px}.uic-area-inputs{display:grid;gap:12px}.uic-area-inputs label{display:grid;gap:5px;font-size:13px;font-weight:600}.uic-area-inputs input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #a8b5c6;border-radius:5px;font:inherit}.uic-area-total{background:#eaf2fc;padding:12px;border-radius:5px}.uic-area-actions{display:flex;justify-content:flex-end;gap:9px}.uic-area-actions button,.uic-area-open{cursor:pointer;border:1px solid #0067b1;border-radius:5px;padding:9px 12px;background:#fff;color:#005a9c;font-weight:600}.uic-area-actions .uic-area-save{background:#0067b1;color:#fff}.uic-area-open{width:100%;text-align:left}.uic-area-summary{font-weight:400}#preview .uic-group-cell .uic-subcell .value{text-align:center!important;display:block!important}#preview .uic-group-cell:has(.uic-subcell) .uic-subcell{ text-align:center!important}
+#uic-count-dialog{border:1px solid #aab6c6;border-radius:10px;padding:0;width:min(440px,calc(100vw - 28px));max-height:90vh;overflow:auto;color:#18335b;box-shadow:0 15px 55px #0005}#uic-count-dialog::backdrop{background:#001b3a77}
+#uic-emp-dialog{border:1px solid #aab6c6;border-radius:10px;padding:0;width:min(440px,calc(100vw - 28px));color:#18335b}#uic-emp-dialog::backdrop{background:#001b3a77}.uic-emp-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.uic-emp-options label{font-size:13px;display:flex;align-items:center;gap:5px}#uic-emp-dialog .uic-area-actions button{cursor:pointer;padding:8px 13px}
+
+/* Item 1: cor institucional azul-escuro da CAIXA no laudo e na grade. */
+#preview { --line:#001E62; }
+#preview .page, #preview .page *:not(img):not(svg):not(path) {
+  color:#001E62 !important;
+  border-color:#001E62 !important;
+}
+#preview .page *::before, #preview .page *::after { border-color:#001E62 !important; }
+#preview .page input, #preview .page textarea, #preview .page select {
+  color:#001E62 !important; border-color:#001E62 !important;
+}
+/* Formulario acompanha a identidade visual, sem alterar regras de preenchimento. */
+.form-panel, .form-panel label, .form-panel input, .form-panel select,
+.form-panel textarea, .form-panel .hint { color:#001E62 !important; }
+.form-panel .group, .form-panel input, .form-panel select,
+.form-panel textarea, .form-panel .photo-card { border-color:#001E62 !important; }
+@media print {
+  #preview { --line:#001E62 !important; }
+  #preview .page, #preview .page *:not(img):not(svg):not(path) {
+    color:#001E62 !important; border-color:#001E62 !important;
+  }
+}
+
+
+#preview .page{position:relative;padding-bottom:15mm !important}
+#preview .simil-footer{display:block !important;position:absolute;left:12.5mm;right:12.5mm;bottom:5mm;text-align:left;font:7pt Arial,sans-serif;color:#171717;background:transparent;z-index:5}
+@media print{#preview .simil-footer{display:block !important;color:#001E62 !important}}
+
+
+/* Rodape unico em cada folha, inclusive a primeira. */
+#preview > section.page { position:relative !important; padding-bottom:15mm !important; }
+#preview > section.page > .simil-footer {
+ display:block !important; visibility:visible !important; opacity:1 !important;
+ position:absolute !important; left:10mm !important; right:10mm !important;
+ width:auto !important; bottom:5mm !important; top:auto !important;
+ text-align:center !important; font:7pt Arial,sans-serif !important;
+ color:#001E62 !important; z-index:999 !important; pointer-events:none;
+}
+@media print { #preview > section.page > .simil-footer { display:block !important; visibility:visible !important; } }
+
+
+#preview > section.page { position:relative !important; isolation:isolate; box-sizing:border-box !important; }
+#preview > section.page > .simil-footer { color:#001E62 !important; display:block !important; visibility:visible !important; opacity:1 !important; z-index:9999 !important; bottom:4mm !important; }
+#preview > section.page:first-child > .simil-footer { display:block !important; position:absolute !important; bottom:4mm !important; left:10mm !important; right:10mm !important; color:#001E62 !important; z-index:9999 !important; }
+@media print { #preview > section.page, #preview > section.page:first-child { break-inside:avoid; page-break-inside:avoid; } #preview > section.page > .simil-footer { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+
+
+/* O rodape e desenhado diretamente pela propria folha, inclusive a primeira. */
+#preview > section.page { position:relative !important; box-sizing:border-box !important; padding-bottom:16mm !important; }
+#preview > section.page > .simil-footer { display:none !important; }
+#preview > section.page::after {
+ content:"Modelo Contingencial - Válido apenas para laudos emitidos em DEZ/2026" !important;
+ position:absolute !important; display:block !important;
+ left:10mm !important; right:10mm !important; bottom:5mm !important;
+ height:4mm !important; line-height:4mm !important;
+ text-align:center !important; color:#001E62 !important;
+ font:normal 7pt/4mm Arial,sans-serif !important;
+ background:#fff !important; opacity:1 !important;
+ z-index:2147483647 !important; pointer-events:none !important;
+}
+@media print {
+ #preview > section.page::after { color:#001E62 !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+ #preview > section.page { break-inside:avoid !important; page-break-inside:avoid !important; }
+}
+
+
+/* Marca d'agua desenhada como TEXTO em cada pagina, nao como fundo opcional. */
+#preview > section.page { position:relative !important; isolation:isolate; }
+#preview > section.page::before {
+  content:"Modelo Contingencial - Válido apenas para laudos emitidos em DEZ/2026" !important;
+  position:absolute !important;
+  display:block !important;
+  width:175mm !important;
+  max-width:none !important;
+  left:50% !important;
+  top:50% !important;
+  transform:translate(-50%,-50%) rotate(-34deg) !important;
+  transform-origin:center center !important;
+  color:rgba(190,0,0,.22) !important;
+  font:bold 21pt/1.35 Arial,Helvetica,sans-serif !important;
+  text-align:center !important;
+  white-space:normal !important;
+  overflow-wrap:normal !important;
+  letter-spacing:0 !important;
+  background:none !important;
+  border:0 !important;
+  z-index:0 !important;
+  pointer-events:none !important;
+  -webkit-print-color-adjust:exact !important;
+  print-color-adjust:exact !important;
+}
+/* Conteudo e divisorias sempre acima da marca d'agua. */
+#preview > section.page > * {
+  position:relative;
+  z-index:1;
+}
+/* Desativa a camada antiga, que ficava acima do laudo e dependia da data. */
+.watermark-emergencial-v6850,
+body.watermark-dez-2026 .watermark-emergencial-v6850 { display:none !important; }
+
+
+@media print {
+  #preview > section.page::before {
+    display:block !important;
+    color:rgb(205,145,145) !important;
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+}
+
+
+/* v3: replica geometrica do SIMILWEB atual */
+.page{width:210mm;height:297mm;min-height:297mm;padding:8mm 12.5mm 9mm;box-shadow:0 2px 14px #0003}.simil-meta{font:5.2pt Arial}.simil-top{display:grid;grid-template-columns:25mm 1fr 7mm 67mm;border-bottom:.25mm solid #111;align-items:end;height:6mm}.simil-top .t{font-size:6.3pt;font-weight:bold}.simil-top .no{font-size:5pt}.simil-fields{display:grid;grid-template-columns:29% 25% 28% 18%;border-left:.25mm solid #111;border-bottom:.25mm solid #111}.simil-fields>div{height:7mm;border-right:.25mm solid #111;padding:.45mm}.simil-fields b{display:block;font-size:4.5pt}.simil-section{font:700 5.2pt Arial;margin:.9mm 0 .25mm}.sg{display:grid;border-left:.25mm solid #111;border-top:.25mm solid #111}.sg>div{border-right:.25mm solid #111;border-bottom:.25mm solid #111;min-width:0;padding:.4mm .5mm;font:5pt/1.05 Arial;overflow-wrap:anywhere}.sg b{display:block;font-size:4.25pt;line-height:1}.r1{min-height:6.2mm}.r2{min-height:10mm}.r3{min-height:15mm}.r4{min-height:20mm}.photo-main{border:.25mm solid #111;height:50.5mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.photo-main img{max-width:100%;max-height:100%;object-fit:contain}.simil-footer{position:absolute;right:12.5mm;bottom:5mm;font:5pt Arial}.photo6{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 7mm}.pbox{border:.25mm solid #111;height:70mm;display:grid;grid-template-rows:62mm 1fr;break-inside:avoid}.pbox img{width:100%;height:62mm;object-fit:contain}.pcap{border-top:.25mm solid #111;padding:.6mm;font:5pt Arial}.page .dochead,.page>.footer{display:none}
+
+/* v66: cabecalho do LAUDO (nao do formulario) */
+.simil-head {display:grid!important;grid-template-columns:44mm minmax(0,1fr)!important;align-items:center!important;height:19mm!important;min-height:19mm!important;margin-bottom:2mm!important;overflow:visible!important;position:relative!important;isolation:isolate!important;}
+.simil-head > img {display:block!important;width:36mm!important;height:14mm!important;max-height:none!important;max-width:36mm!important;object-fit:contain!important;object-position:center!important;align-self:center!important;position:relative!important;z-index:1!important;clip-path:none!important;transform:none!important;}
+
+
+@media print{html,body{margin:0!important;padding:0!important} .page{box-sizing:border-box!important;width:210mm!important;height:296mm!important;min-height:0!important;max-height:296mm!important;margin:0!important;overflow:hidden!important;break-inside:avoid!important;break-after:page!important;page-break-after:always!important} .page:last-child{break-after:auto!important;page-break-after:auto!important}}
+
+
+/* v4: preenchimento vertical calibrado por folha, mantendo A4 */
+.sg>div{font-size:5.8pt;line-height:1.16;padding:.65mm .75mm}.sg b{font-size:5.05pt;line-height:1.05;margin-bottom:.35mm}.simil-section{font-size:6.1pt;margin:1.5mm 0 .55mm}.simil-meta{font-size:5.8pt}.simil-top .t{font-size:7pt}.simil-fields b{font-size:5pt}.simil-fields>div{font-size:5.6pt;padding:.65mm}.r1{min-height:8mm}.r2{min-height:13mm}.r3{min-height:22mm}.r4{min-height:34mm}.photo-main{height:60mm}
+/* preenche melhor as folhas de conteudo curto */
+.page:nth-child(2) .sg>div{font-size:6.2pt}.page:nth-child(2) .sg b{font-size:5.35pt}.page:nth-child(2) .r1{min-height:10mm}.page:nth-child(2) .r2{min-height:17mm}.page:nth-child(2) .simil-section{margin:2.2mm 0 .8mm;font-size:6.4pt}
+.page:nth-child(3) .sg>div{font-size:7pt;line-height:1.22}.page:nth-child(3) .sg b{font-size:5.9pt}.page:nth-child(3) .r1{min-height:13mm}.page:nth-child(3) .r2{min-height:21mm}.page:nth-child(3) .r3{min-height:43mm}.page:nth-child(3) .simil-section{margin:3mm 0 1mm;font-size:7pt}
+.page:nth-child(4) .sg>div{font-size:8pt;line-height:1.25}.page:nth-child(4) .sg b{font-size:6.4pt}.page:nth-child(4) .r2{min-height:28mm}.page:nth-child(4) .simil-section{font-size:7.5pt;margin:4mm 0 1.2mm}
+.page:nth-child(4)>div:nth-of-type(3){margin-top:28mm!important}
+.page:nth-child(5) .sg>div{font-size:7.3pt;line-height:1.28}.page:nth-child(5) .r4{min-height:83mm}.page:nth-child(5) .simil-section{font-size:7pt;margin:3.5mm 0 1mm}
+/* fotos ocupam praticamente toda a altura util, como no SIMIL */
+.photo6{gap:2mm 7mm}.pbox{height:78mm;grid-template-rows:70mm 1fr}.pbox img{height:70mm}.pcap{font-size:6.2pt;padding:1mm}
+@media print{.page{width:210mm;height:297mm;min-height:297mm;max-height:297mm;overflow:hidden}}
+
+
+.field select.domain-select{background:#fff;border-color:#617d8d}.field label .domain-tag{display:inline-block;margin-left:5px;padding:1px 4px;border-radius:3px;background:#e4f0f7;color:#001E62;font-size:8px;font-weight:normal}
+
+
+.req-panel{padding:10px}.req-type{border:1px solid #c7d1d8;border-radius:4px;margin:8px 0;overflow:hidden}.req-type h3{margin:0;padding:7px 9px;background:#eef4f8;color:#001E62;font-size:11px}.req-list{padding:6px 9px;max-height:270px;overflow:auto}.req-item{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid #e5eaed;font-size:11px;line-height:1.3}.req-item:last-child{border-bottom:0}.req-item input{margin-top:1px}.req-actions{display:flex;gap:6px;justify-content:flex-end;padding:0 9px 8px}.req-actions button{font-size:10px;padding:5px 8px}.req-summary{font-size:10px;color:#536b7b;padding:0 9px 8px}
+
+
+/* v10 - titulo em uma linha e seletor de requisitos acionado pelos campos */
+.simil-top{grid-template-columns:32mm 1fr 9mm 67mm;white-space:nowrap}.simil-top .t{font-size:6.6pt;white-space:nowrap;letter-spacing:-.05pt}.req-clickable{cursor:pointer!important;background:#f8fbfd!important;border-color:#6c96ad!important}.req-clickable:hover,.req-clickable:focus{background:#eaf4fa!important;outline:2px solid #8cb9d1}.req-modal-backdrop{display:none;position:fixed;inset:0;background:#0008;z-index:1000;align-items:center;justify-content:center;padding:18px}.req-modal-backdrop.open{display:flex}.req-modal{background:#fff;width:min(920px,96vw);max-height:90vh;border-radius:7px;box-shadow:0 8px 30px #0006;display:flex;flex-direction:column;overflow:hidden}.req-modal-head{background:#001E62;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}.req-modal-head h2{font-size:15px;margin:0}.req-modal-head button{background:transparent;border:0;color:#fff;font-size:24px;cursor:pointer}.req-modal-body{overflow:auto;padding:12px 16px}.req-modal-info{font-size:11px;color:#4d5d66;margin:0 0 10px}.req-modal-foot{border-top:1px solid #d6dfe4;padding:10px 16px;display:flex;justify-content:flex-end;gap:8px}.req-modal-foot button{border:0;border-radius:4px;padding:8px 13px;cursor:pointer;font-weight:bold}.req-ok{background:#001E62;color:#fff}.req-clear{background:#687a86;color:#fff}.req-modal .req-list{max-height:none;overflow:visible}.req-modal .req-type{margin:10px 0}.req-modal .req-actions{display:none}
+
+
+/* v11 - Introducao/Identificacao reproduzida pela malha da primeira folha SIMIL */
+.id-lines{display:grid;grid-template-columns:57% 41%;gap:2%;align-items:stretch}.id-left{min-width:0}.id-row{display:grid;border-left:.25mm solid #111;border-top:.25mm solid #111}.id-row>div{border-right:.25mm solid #111;border-bottom:.25mm solid #111;padding:.45mm .55mm;font:5pt/1.06 Arial;min-width:0;overflow-wrap:anywhere}.id-row b{display:block;font-size:4.25pt;line-height:1;margin-bottom:.3mm}.id-r1{min-height:7mm}.id-r2{min-height:10mm}.id-r3{min-height:14mm}.coord-sub{display:grid!important;padding:0!important;grid-template-rows:4mm 1fr}.coord-sub>b{padding:.45mm .55mm;margin:0}.coord-inputs{display:grid;grid-template-columns:repeat(3,1fr);border-top:.25mm solid #111}.coord-inputs span{padding:.45mm .35mm;border-right:.25mm solid #111}.coord-inputs span:last-child{border-right:0}.coord-inputs small{display:block;font-size:4pt;font-weight:bold}.lat-block{display:grid!important;padding:0!important;grid-template-columns:42% 58%}.lat-block>div{padding:.45mm .45mm}.lat-block>div+div{border-left:.25mm solid #111}.lat-block b{margin-bottom:.3mm}.facade-current{border:.25mm solid #111;height:54mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.facade-current img{width:100%;height:100%;object-fit:contain}
+
+
+/* v12 - coordenadas simetricas: Latitude Sul e Longitude Oeste */
+.coord-line-v12{display:grid;grid-template-columns:32% 32% 18% 18%;border-left:.25mm solid #111;border-top:.25mm solid #111}.coord-line-v12>div{border-right:.25mm solid #111;border-bottom:.25mm solid #111;min-width:0}.coord-v12{display:grid;grid-template-rows:4.2mm 1fr}.coord-title-v12{padding:.45mm .55mm;font:700 4.25pt/1 Arial}.coord-values-v12{display:grid;grid-template-columns:repeat(3,1fr);border-top:.25mm solid #111}.coord-values-v12>span{padding:.45mm .35mm;border-right:.25mm solid #111;font:5pt/1.05 Arial;min-width:0}.coord-values-v12>span:last-child{border-right:0}.coord-values-v12 small{display:block;font-size:4pt;font-weight:bold}.coord-side-v12{padding:.45mm .55mm;font:5pt/1.05 Arial}.coord-side-v12 b{display:block;font-size:4.25pt;margin-bottom:.3mm}
+
+
+/* v13 - alturas da Introducao/Identificacao calibradas pela linha Categoria */
+:root{--id-base-row:8mm}
+.id-row>div.id-r1{min-height:var(--id-base-row);height:var(--id-base-row)}
+/* Coordenadas completas com a mesma altura da linha Categoria */
+.coord-line-v12{height:var(--id-base-row);min-height:var(--id-base-row)}
+.coord-line-v12>div{height:var(--id-base-row);min-height:var(--id-base-row)}
+.coord-v12{grid-template-rows:3.25mm 1fr;height:var(--id-base-row)}
+.coord-title-v12{padding:.35mm .55mm;line-height:1}
+.coord-values-v12{min-height:4.5mm}
+.coord-values-v12>span{padding:.28mm .35mm;line-height:1}
+.coord-side-v12{height:var(--id-base-row);min-height:var(--id-base-row);padding:.45mm .55mm}
+/* Pressupostos deixa de ser linha alta e passa a usar a mesma altura de Categoria */
+.id-row>div.id-r3{min-height:var(--id-base-row);height:var(--id-base-row);overflow:hidden}
+/* A foto acompanha exatamente todo o bloco: topo de Categoria ao fundo de Pressupostos */
+.facade-current{height:100%;min-height:100%;align-self:stretch}
+.id-lines{align-items:stretch}.id-left{display:flex;flex-direction:column}.facade-current img{width:100%;height:100%;object-fit:contain}
+
+
+/* v14 */
+:root{--coord-row-v14:11mm}
+.coord-line-v12{height:var(--coord-row-v14)!important;min-height:var(--coord-row-v14)!important}.coord-line-v12>div{height:var(--coord-row-v14)!important;min-height:var(--coord-row-v14)!important}.coord-v12{height:var(--coord-row-v14)!important;grid-template-rows:4.5mm 1fr!important}.coord-values-v12{min-height:6.2mm!important}.coord-values-v12>span{padding:.65mm .4mm!important;font-size:5.4pt!important}.coord-values-v12 small{font-size:4.4pt!important;margin-bottom:.3mm}.coord-title-v12{font-size:4.8pt!important;padding:.6mm .55mm!important}.coord-side-v12{height:var(--coord-row-v14)!important;min-height:var(--coord-row-v14)!important;padding:.7mm .55mm!important}
+
+
+/* v15.1 - paineis redimensionaveis sem localStorage */
+.app{grid-template-columns:minmax(320px,40%) 10px minmax(420px,1fr)!important;gap:0!important;padding:18px!important;align-items:start}.splitter-safe{background:#d4dde2;cursor:col-resize;align-self:stretch;min-height:calc(100vh - 86px);margin:0 8px;border-radius:4px;position:relative;touch-action:none}.splitter-safe:after{content:'⋮';position:sticky;top:50%;display:block;text-align:center;color:#526875;font-size:20px;line-height:32px}.splitter-safe:hover,.splitter-safe.dragging{background:#8fb4c8}.app.only-form{grid-template-columns:minmax(0,1fr)!important}.app.only-form .splitter-safe,.app.only-form .preview{display:none!important}.app.only-preview{grid-template-columns:minmax(0,1fr)!important}.app.only-preview .splitter-safe,.app.only-preview .form-panel{display:none!important}.preview{min-width:0!important;margin-left:0!important;padding-left:8px}.app.only-preview .preview{padding-left:0!important}.layout-btn.active{background:#FF7500!important;color:#17212a!important}@media(max-width:1200px){.app:not(.only-form):not(.only-preview){grid-template-columns:1fr!important}.app:not(.only-form):not(.only-preview) .splitter-safe{display:none!important}.preview{padding-left:0!important;margin-top:18px}}@media print{.splitter-safe{display:none!important}.app{display:block!important;padding:0!important}.preview{display:block!important;padding:0!important;margin:0!important}.form-panel{display:none!important}}
+
+
+/* v16 - tipografia do laudo: 8 pt base, 7 pt rotulos, 9 pt destaques */
+/* Restrito a visualizacao/impresso do laudo para nao ampliar o formulario. */
+.preview .page{font-family:Arial,sans-serif;font-size:8pt!important;line-height:1.12}
+.preview .page .simil-grid>div,.preview .page .sg>div,.preview .page .id-row>div,.preview .page .coord-values-v12>span,.preview .page .coord-side-v12,.preview .page .photo-caption,.preview .page .req-text,.preview .page td{font-size:8pt!important;line-height:1.1!important}
+/* Rotulos de campos */
+.preview .page b,.preview .page small,.preview .page .lbl,.preview .page .label,.preview .page .simil-grid>div>b,.preview .page .sg>div>b,.preview .page .id-row>div>b,.preview .page .coord-values-v12 small,.preview .page .coord-title-v12,.preview .page th{font-size:7pt!important;line-height:1.05!important;font-weight:700!important}
+/* Titulos de secoes e valores/destaques principais */
+.preview .page .simil-section,.preview .page .section-title,.preview .page .section,.preview .page .result-highlight,.preview .page .value-highlight,.preview .page .simil-top .t{font-size:9pt!important;line-height:1.08!important;font-weight:700!important}
+/* O titulo principal permanece destacado e em uma unica linha. */
+.preview .page .simil-top .t{white-space:nowrap!important}
+/* Coordenadas precisam comportar a tipografia maior sem perder a malha. */
+.preview .page .coord-line-v12{height:13mm!important;min-height:13mm!important}.preview .page .coord-line-v12>div{height:13mm!important;min-height:13mm!important}.preview .page .coord-v12{height:13mm!important;grid-template-rows:5mm 1fr!important}.preview .page .coord-values-v12{min-height:7.5mm!important}.preview .page .coord-values-v12>span{padding:.55mm .35mm!important}.preview .page .coord-title-v12{padding:.7mm .55mm!important}
+/* Impressao usa a mesma hierarquia tipografica. */
+@media print{.page{font-family:Arial,sans-serif;font-size:8pt!important;line-height:1.12}.page .simil-grid>div,.page .sg>div,.page .id-row>div,.page .coord-values-v12>span,.page .coord-side-v12,.page .photo-caption,.page .req-text,.page td{font-size:8pt!important;line-height:1.1!important}.page b,.page small,.page .lbl,.page .label,.page .simil-grid>div>b,.page .sg>div>b,.page .id-row>div>b,.page .coord-values-v12 small,.page .coord-title-v12,.page th{font-size:7pt!important;line-height:1.05!important}.page .simil-section,.page .section-title,.page .section,.page .result-highlight,.page .value-highlight,.page .simil-top .t{font-size:9pt!important;line-height:1.08!important;font-weight:700!important}}
+
+
+/* v17 - reducao de 1 pt em cada nivel: 7 pt base, 6 pt rotulos, 8 pt destaques */
+.preview .page{font-size:7pt!important}
+.preview .page .simil-grid>div,.preview .page .sg>div,.preview .page .id-row>div,.preview .page .coord-values-v12>span,.preview .page .coord-side-v12,.preview .page .photo-caption,.preview .page .req-text,.preview .page td{font-size:7pt!important}
+.preview .page b,.preview .page small,.preview .page .lbl,.preview .page .label,.preview .page .simil-grid>div>b,.preview .page .sg>div>b,.preview .page .id-row>div>b,.preview .page .coord-values-v12 small,.preview .page .coord-title-v12,.preview .page th{font-size:6pt!important}
+.preview .page .simil-section,.preview .page .section-title,.preview .page .section,.preview .page .result-highlight,.preview .page .value-highlight,.preview .page .simil-top .t{font-size:8pt!important}
+@media print{.page{font-size:7pt!important}.page .simil-grid>div,.page .sg>div,.page .id-row>div,.page .coord-values-v12>span,.page .coord-side-v12,.page .photo-caption,.page .req-text,.page td{font-size:7pt!important}.page b,.page small,.page .lbl,.page .label,.page .simil-grid>div>b,.page .sg>div>b,.page .id-row>div>b,.page .coord-values-v12 small,.page .coord-title-v12,.page th{font-size:6pt!important}.page .simil-section,.page .section-title,.page .section,.page .result-highlight,.page .value-highlight,.page .simil-top .t{font-size:8pt!important}}
+
+
+/* v19 - seletor multiplo de Infraestrutura Urbana */
+.multi-clickable{cursor:pointer!important;background:#f8fbfd!important;border-color:#6c96ad!important}.multi-clickable:hover,.multi-clickable:focus{background:#eaf4fa!important;outline:2px solid #8cb9d1}.multi-backdrop{display:none;position:fixed;inset:0;background:#0008;z-index:1200;align-items:center;justify-content:center;padding:18px}.multi-backdrop.open{display:flex}.multi-modal{background:#fff;width:min(620px,95vw);max-height:88vh;border-radius:7px;box-shadow:0 8px 30px #0006;display:flex;flex-direction:column;overflow:hidden}.multi-head{background:#001E62;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}.multi-head h2{font-size:15px;margin:0}.multi-head button{background:transparent;border:0;color:#fff;font-size:24px;cursor:pointer}.multi-body{padding:12px 16px;overflow:auto}.multi-item{display:grid;grid-template-columns:20px 1fr;gap:8px;padding:7px 2px;border-bottom:1px solid #e4e8eb;font-size:12px}.multi-item input{margin-top:1px}.multi-actions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid #d6dfe4}.multi-actions button{border:0;border-radius:4px;padding:8px 12px;font-weight:bold;cursor:pointer}.multi-primary{background:#001E62;color:#fff}.multi-secondary{background:#687a86;color:#fff}
+
+
+/* v22 - editor de Divisao Interna */
+.room-backdrop{display:none;position:fixed;inset:0;background:#0008;z-index:1300;align-items:center;justify-content:center;padding:18px}.room-backdrop.open{display:flex}.room-modal{background:#fff;width:min(780px,96vw);max-height:90vh;border-radius:7px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px #0006}.room-head{background:#001E62;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}.room-head h2{margin:0;font-size:15px}.room-head button{background:transparent;border:0;color:#fff;font-size:24px;cursor:pointer}.room-body{padding:12px 16px;overflow:auto}.room-grid{display:grid;grid-template-columns:minmax(240px,1fr) 110px;border-top:1px solid #d6dfe4;border-left:1px solid #d6dfe4}.room-grid>div{border-right:1px solid #d6dfe4;border-bottom:1px solid #d6dfe4;padding:6px 8px;font-size:11px;display:flex;align-items:center}.room-grid .rh{font-weight:bold;background:#eef4f8}.room-grid input{width:80px;padding:5px;border:1px solid #9aa9b3;border-radius:3px;text-align:right}.room-other{margin-top:10px}.room-other label{font-size:11px;font-weight:bold;display:block;margin-bottom:4px}.room-other input{width:100%;padding:6px;border:1px solid #9aa9b3;border-radius:3px}.room-foot{padding:10px 16px;border-top:1px solid #d6dfe4;display:flex;justify-content:flex-end;gap:8px}.room-foot button{border:0;border-radius:4px;padding:8px 12px;font-weight:bold;cursor:pointer}.room-primary{background:#001E62;color:#fff}.room-secondary{background:#687a86;color:#fff}.room-clickable{cursor:pointer!important;background:#f8fbfd!important;border-color:#6c96ad!important}.room-clickable:hover,.room-clickable:focus{background:#eaf4fa!important;outline:2px solid #8cb9d1}
+
+
+/* v25 - sincronizacao bidirecional por macroitem */
+.sync-toggle-v25{display:inline-flex;align-items:center;gap:6px;background:#eef4f8;color:#24404f;border:1px solid #b7c8d2;border-radius:4px;padding:7px 10px;font-size:11px;font-weight:bold;cursor:pointer}.sync-toggle-v25 input{margin:0}.sync-active-v25{outline:2px solid #FF7500!important;outline-offset:2px;transition:outline-color .25s}.form-sync-active-v25{box-shadow:inset 4px 0 #FF7500!important;background:#fffaf1!important;transition:background .25s}.sync-marker-v25{scroll-margin-top:76px}.preview .sync-marker-v25{scroll-margin-top:18px}
+
+
+/* v26 - formulario ocupa toda a altura util da janela */
+html,body{height:100%}.app{height:calc(100vh - 58px)!important;min-height:calc(100vh - 58px)!important;align-items:stretch!important;padding-top:12px!important;padding-bottom:12px!important}.form-panel{height:100%!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;align-self:stretch!important}.preview{height:100%!important;min-height:0!important;overflow-y:auto!important;align-self:stretch!important}.splitter-safe{height:100%!important;min-height:0!important;align-self:stretch!important}
+/* subtitulos do macroitem CARACTERISTICAS DO IMOVEL */
+.subitem-v26{font-family:Arial,sans-serif!important;font-size:6pt!important;font-weight:700!important;text-decoration:underline!important;line-height:1.1!important;margin:.7mm 0 .25mm!important;text-transform:none!important}
+@media(max-width:1200px){.app{height:auto!important;min-height:0!important}.form-panel,.preview{height:auto!important;max-height:none!important}}
+@media print{.app,.preview{height:auto!important;overflow:visible!important}.subitem-v26{font-size:6pt!important;font-weight:700!important;text-decoration:underline!important}}
+
+
+/* v27 - malha Unidade Avalianda */
+.ua-row-v27{display:grid;border-left:.25mm solid #111;border-top:.25mm solid #111}.ua-row-v27>div{border-right:.25mm solid #111;border-bottom:.25mm solid #111;padding:.55mm;font:7pt/1.1 Arial;min-width:0;overflow-wrap:anywhere}.ua-row-v27 b{display:block;font-size:6pt;font-weight:700;line-height:1.05;margin-bottom:.3mm}.ua-r1{grid-template-columns:16% 14% 22% 22% 8% 8% 10%}.ua-r2{grid-template-columns:14% 14% 12% 14% 14% 17% 15%}.ua-r3{grid-template-columns:13% 12% 12% 13% 25% 25%}.ua-acab-wrap{padding:0!important;display:grid;grid-template-rows:3.6mm 1fr}.ua-acab-title{padding:.45mm .55mm;border-bottom:.25mm solid #111;font-size:6pt;font-weight:700}.ua-acab-values{display:grid;grid-template-columns:repeat(3,1fr)}.ua-acab-values>span{padding:.45mm .4mm;border-right:.25mm solid #111}.ua-acab-values>span:last-child{border-right:0}.ua-acab-values small{display:block;font-size:5.5pt;font-weight:700;margin-bottom:.2mm}@media print{.ua-row-v27>div{font-size:7pt!important}.ua-row-v27 b,.ua-acab-title{font-size:6pt!important}.ua-acab-values small{font-size:5.5pt!important}}
+
+
+/* v28 - correção efetiva da malha da Unidade Avalianda, aplicada ao DOM final */
+.ua28-row{display:grid;border-left:.25mm solid #111;border-top:.25mm solid #111;width:100%}.ua28-row>div{border-right:.25mm solid #111;border-bottom:.25mm solid #111;padding:.55mm;font:7pt/1.08 Arial;min-width:0;overflow-wrap:anywhere}.ua28-row b{display:block;font-size:6pt;font-weight:700;line-height:1.02;margin-bottom:.25mm}.ua28-r1{grid-template-columns:16.6667% 16.6667% 25% 25% 8.3333% 8.3333%}.ua28-r2{grid-template-columns:14% 14% 12% 14% 14% 17% 15%}.ua28-r3{grid-template-columns:16.6667% 50% 16.66665% 16.66665%}.ua28-acab{padding:0!important;display:grid;grid-template-rows:3.6mm 1fr}.ua28-acab-title{font-size:6pt;font-weight:700;text-align:center;padding:.45mm;border-bottom:.25mm solid #111}.ua28-acab-grid{display:grid;grid-template-columns:repeat(3,1fr)}.ua28-acab-grid>span{padding:.45mm .4mm;border-right:.25mm solid #111;min-width:0}.ua28-acab-grid>span:last-child{border-right:0}.ua28-acab-grid small{display:block;font-size:5.5pt;font-weight:700;line-height:1.02;margin-bottom:.2mm}.simil-top .no{font-size:7pt!important}.simil-top>div:last-child{font-size:7pt!important}.simil-top .os-v28{font-size:7pt!important}@media print{.ua28-row>div{font-size:7pt!important}.ua28-row b,.ua28-acab-title{font-size:6pt!important}.ua28-acab-grid small{font-size:5.5pt!important}.simil-top .no,.simil-top>div:last-child,.simil-top .os-v28{font-size:7pt!important}}
+
+
+/* v29 - as cinco linhas estruturais de Unidade Avalianda usam a altura da linha Nº de Vagas Cobertas */
+:root{--ua-row-height-v29:13mm}
+#preview .ua28-row{height:var(--ua-row-height-v29)!important;min-height:var(--ua-row-height-v29)!important}
+#preview .ua28-row>div{height:100%!important;min-height:0!important;overflow:hidden}
+#preview .ua28-acab{height:100%!important;min-height:0!important}
+#preview .ua28-acab-grid{min-height:0!important;overflow:hidden}
+#preview .ua29-equal-row{height:var(--ua-row-height-v29)!important;min-height:var(--ua-row-height-v29)!important}
+#preview .ua29-equal-row>div{height:100%!important;min-height:0!important;overflow:hidden}
+@media print{.ua28-row,.ua29-equal-row{height:13mm!important;min-height:13mm!important}.ua28-row>div,.ua29-equal-row>div{height:100%!important;min-height:0!important}}
+
+
+/* v30 - requisitos ficam ocultos; selecao somente ao clicar nos dois campos */
+#requirementsSection{display:none!important}.req-clickable{cursor:pointer!important;background:#f8fbfd!important;border-color:#6c96ad!important}.req-clickable:hover,.req-clickable:focus{background:#eaf4fa!important;outline:2px solid #8cb9d1}
+
+
+/* v34: centralizacao e notacao sexagesimal na visualizacao e na impressao */
+.coord-values-v12>.coord-number-v34{text-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important}
+.coord-number-value-v34{display:block;width:100%;text-align:center!important;white-space:nowrap}
+#form input:is(#latGraus,#latMin,#latSeg,#lonGraus,#lonMin,#lonSeg){text-align:center!important}
+@media print{.coord-number-value-v34{text-align:center!important}}
+@media print{}
+
+
+#preview>.page{box-sizing:border-box!important;width:210mm!important;height:296mm!important;min-height:296mm!important;max-height:296mm!important;padding:8mm 12.5mm 9mm!important;overflow:hidden!important;background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;font-family:Arial,"Liberation Sans",sans-serif!important}
+/* Cabeçalho: não criar moldura em torno de LAUDO/OS. */
+#preview .simil-top{border-top:0!important;border-left:0!important;border-right:0!important;outline:0!important}
+#preview .simil-top>div{border:0!important;outline:0!important}
+/* Grade do cabeçalho: nenhuma borda superior nova. */
+#preview .simil-fields{border-top:0!important;outline:0!important}
+#preview .simil-fields>div{border-top:0!important;outline:0!important}
+/* Todas as células: só direita e inferior; nunca topo/esquerda. */
+#preview .sg>div,#preview .r1>div,#preview .r2>div,#preview .r3>div,#preview .r4>div,
+#preview .ua28-row>div,#preview .ua29-equal-row>div,#preview th,#preview td{
+ border-top:0!important;border-left:0!important;border-right:.15pt solid #111!important;border-bottom:.15pt solid #111!important;outline:0!important;box-shadow:none!important
+}
+/* Todos os blocos de grade: eliminar a linha superior residual. */
+#preview .sg,#preview .r1,#preview .r2,#preview .r3,#preview .r4,
+#preview .ua28-row,#preview .ua29-equal-row,#preview table{
+ border-top:0!important;outline:0!important;box-shadow:none!important
+}
+/* Bordas autônomas preservadas finas. */
+#preview .photo-main,#preview .pbox{border:.15pt solid #111!important;outline:0!important}
+#preview .pcap{border:0!important;border-top:.15pt solid #111!important;outline:0!important}
+@media print{
+ html,body{margin:0!important;padding:0!important;background:#fff!important}
+ html body div.app{display:block!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+ html body div.app div.preview,html body div.app div.preview#preview{display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+ html body #preview>section.page{margin:0!important;break-after:auto!important;page-break-after:auto!important}
+ html body #preview>section.page+section.page{break-before:page!important;page-break-before:always!important}
+}
+
+
+/* v67.7: mesmo elemento nativo e mesma cor da moldura da imagem. */
+#preview .v677-region-photo-border{border-left:.15pt solid #111!important;border-right:.15pt solid #111!important;border-bottom:.15pt solid #111!important;border-top:0!important;outline:0!important;box-shadow:none!important;gap:0!important}
+#preview .v677-region-photo-border>div{border:0!important;outline:0!important;box-shadow:none!important}
+#preview .v677-region-photo-border>div+div{border-left:.15pt solid #111!important}
+#preview .photo-main{border:.15pt solid #111!important}
+/* Todos os controles da barra usam a mesma tipografia e métrica. */
+.toolbar button,.toolbar .filebtn{font-family:Arial,sans-serif!important;font-size:14px!important;font-weight:700!important;line-height:20px!important;padding:8px 12px!important;box-sizing:border-box!important;min-height:36px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+/* Altura compacta equivalente à linha Infraestrutura do Empreendimento/Condomínio. */
+#preview .compact-row{min-height:31px!important;height:auto!important;padding-top:2px!important;padding-bottom:2px!important}
+/* Títulos estruturais maiores, sem sublinhado e com respiro superior. */
+#preview .asset-subtitle{font-size:12px!important;font-weight:700!important;text-decoration:none!important;margin-top:8px!important;padding-top:2px!important}
+#preview .asset-subtitle u{ text-decoration:none!important }
+
+
+/* Cabeçalho: contorno único e divisórias internas sem sobreposição. */
+#preview .headtable{
+  border:.15pt solid #111 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  gap:0 !important;
+}
+#preview .headtable > div{
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+#preview .headtable > div + div{
+  border-left:.15pt solid #111 !important;
+}
+
+/* Introdução / Identificação: mesma solução aprovada em Características da Região. */
+#preview .intro-smooth{
+  border:.15pt solid #111 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  gap:0 !important;
+}
+#preview .intro-smooth > div{
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+#preview .intro-smooth > div + div{
+  border-left:.15pt solid #111 !important;
+}
+/* Linha de Latitude/Longitude/Datum/CEP/Finalidade/Objetivo: altura para duas linhas. */
+#preview .intro-objective-row > div{
+  min-height:12mm !important;
+}
+
+.uic-row .cell{min-width:0;overflow-wrap:anywhere}.uic-row .cell b{font-size:8px}.uic-row .cell .value{font-size:10px;display:block;min-height:16px}@media print{.uic-row{break-inside:avoid}}
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}

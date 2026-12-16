@@ -1109,3 +1109,854 @@ kbd { flex: 0 0 auto; padding: 2px 5px; border: 1px solid #e2e7e6; border-radius
     display: none !important;
   }
 }
+
+/* ============================================================
+   CAIXA SIMIL — PRÉ-VISUALIZAÇÃO LATERAL COM NAVEGAÇÃO COMPACTA
+   Mantém o cabeçalho superior e todos os controles do formulário.
+   ============================================================ */
+
+/* Layout padrão: navegação completa + formulário */
+.simil-editor-workspace {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* Modo pré-visualização:
+   navegação numérica + formulário original + documento à direita */
+.simil-editor-workspace.has-live-preview {
+  grid-template-columns:
+    58px
+    minmax(360px, 0.95fr)
+    minmax(440px, 1.05fr);
+  gap: 12px;
+}
+
+/* Evita que os três painéis forcem expansão horizontal. */
+.simil-editor-workspace > *,
+.simil-live-preview,
+.simil-editor-form {
+  min-width: 0;
+}
+
+/* A navegação permanece visível; somente sua apresentação é compactada. */
+.simil-section-sidebar {
+  min-width: 0;
+  overflow: visible;
+}
+
+.simil-section-sidebar.is-compact {
+  position: sticky;
+  top: 108px;
+  z-index: 12;
+  width: 58px;
+  padding: 8px 5px !important;
+}
+
+.simil-section-sidebar.is-compact .simil-section-sidebar-heading,
+.simil-section-sidebar.is-compact .simil-section-sidebar-footer {
+  display: none !important;
+}
+
+.simil-section-sidebar.is-compact .simil-section-nav {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.simil-section-sidebar.is-compact .simil-section-nav-link {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px !important;
+  overflow: visible;
+}
+
+.simil-section-sidebar.is-compact .simil-section-nav-number {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.simil-section-sidebar.is-compact .simil-section-nav-label,
+.simil-section-sidebar.is-compact .simil-section-nav-chevron {
+  display: none !important;
+}
+
+/* Tooltip com o título da seção ao passar o mouse ou focar pelo teclado. */
+.simil-section-sidebar.is-compact
+  .simil-section-nav-link[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 9px);
+  z-index: 1000;
+  width: max-content;
+  max-width: 250px;
+  padding: 8px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  color: #fff;
+  background: #172b25;
+  box-shadow: 0 5px 18px rgba(13, 28, 46, 0.2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%) translateX(-4px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease,
+    visibility 140ms ease;
+}
+
+.simil-section-sidebar.is-compact
+  .simil-section-nav-link[data-tooltip]:hover::after,
+.simil-section-sidebar.is-compact
+  .simil-section-nav-link[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* O formulário continua com seus componentes, máscaras e estados intactos.
+   Não aplicar overflow/altura fixa ao form para não cortar dropdowns e modais. */
+.simil-editor-workspace.has-live-preview .simil-editor-form {
+  position: relative;
+}
+
+/* Painel de pré-visualização independente à direita. */
+.simil-live-preview {
+  position: sticky;
+  top: 108px;
+  display: flex;
+  min-width: 0;
+  height: calc(100dvh - 126px);
+  min-height: 440px;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.simil-live-preview .simil-preview-toolbar {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 11px 13px;
+}
+
+.simil-live-preview .simil-preview-toolbar h2 {
+  font-size: 14px;
+}
+
+.simil-live-preview .simil-preview-toolbar p {
+  max-width: 500px;
+  line-height: 1.45;
+}
+
+.simil-live-preview .simil-document-preview-scroll {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto !important;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #dce4e8;
+  border-radius: 9px;
+  background: #e9eef2;
+  box-shadow: 0 2px 10px rgba(13, 28, 46, 0.06);
+}
+
+/* A prévia conserva a largura A4 do documento e usa rolagem horizontal
+   dentro de seu próprio painel quando necessário. */
+.simil-live-preview #preview {
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Em telas médias, mantém a navegação numérica, mas leva a prévia
+   para baixo do formulário para evitar painéis excessivamente estreitos. */
+@media (max-width: 1120px) {
+  .simil-editor-workspace:not(.has-live-preview) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .simil-editor-workspace.has-live-preview {
+    grid-template-columns: 58px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 16px;
+  }
+
+  .simil-editor-workspace.has-live-preview .simil-live-preview {
+    position: static;
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .simil-live-preview .simil-document-preview-scroll {
+    height: min(72vh, 850px) !important;
+    min-height: 460px;
+  }
+}
+
+/* Em celular, a navegação compacta torna-se uma faixa horizontal numerada. */
+@media (max-width: 640px) {
+  .simil-editor-workspace.has-live-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .simil-editor-workspace.has-live-preview .simil-section-sidebar.is-compact {
+    position: static;
+    width: 100%;
+    padding: 6px !important;
+  }
+
+  .simil-section-sidebar.is-compact .simil-section-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .simil-section-sidebar.is-compact .simil-section-nav-link {
+    width: 38px;
+    min-width: 38px;
+    flex: 0 0 38px;
+  }
+
+  .simil-section-sidebar.is-compact
+    .simil-section-nav-link[data-tooltip]::after {
+    display: none;
+  }
+
+  .simil-editor-workspace.has-live-preview .simil-live-preview {
+    grid-column: 1;
+  }
+
+  .simil-live-preview {
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .simil-live-preview .simil-preview-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .simil-live-preview .simil-document-preview-scroll {
+    height: 72vh !important;
+    min-height: 420px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simil-section-sidebar.is-compact .simil-section-nav-link::after {
+    transition: none;
+  }
+}
+
+
+/* ============================================================
+   AJUSTES UX — CAMPOS EM DUAS COLUNAS NA PRÉVIA E AÇÕES NA BARRA FIXA
+   ============================================================ */
+
+/* O layout padrão do formulário não é alterado.
+   Somente quando a pré-visualização está aberta, cada grupo usa duas colunas. */
+.simil-editor-workspace.has-live-preview .simil-editor-form .grid.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.simil-editor-workspace.has-live-preview .simil-editor-form .grid.grid-cols-2 > * {
+  min-width: 0;
+}
+
+/* No modo compacto, a barra de progresso reserva 60% da largura para o trilho
+   (50% a mais que uma divisão inicial de 40%) e 40% para as ações à direita. */
+.simil-editor .simil-progress.is-pinned {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.simil-editor .simil-progress.is-pinned .simil-progress-main {
+  display: flex;
+  flex: 0 1 60%;
+  width: 60%;
+  max-width: 60%;
+  min-width: 260px;
+  align-items: center;
+  gap: 12px;
+}
+
+.simil-editor .simil-progress.is-pinned .simil-progress-track {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 120px;
+}
+
+.simil-editor-actions {
+  min-width: 0;
+}
+
+.simil-progress.is-pinned .simil-editor-actions.is-compact {
+  display: flex;
+  flex: 1 1 40%;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.simil-editor-actions.is-compact .simil-draft-status {
+  min-height: 31px;
+  padding: 0 9px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.simil-editor-actions.is-compact .button {
+  min-height: 31px;
+  padding: 0 9px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+/* A barra superior (topbar), seu cabeçalho e o restante da tela continuam
+   visíveis. Somente os controles de ação mudam de posição ao fixar a barra. */
+@media (max-width: 1120px) {
+  .simil-editor .simil-progress.is-pinned {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .simil-editor .simil-progress.is-pinned .simil-progress-main {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .simil-progress.is-pinned .simil-editor-actions.is-compact {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .simil-editor-workspace.has-live-preview .simil-editor-form .grid.grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .simil-editor .simil-progress.is-pinned {
+    gap: 8px;
+  }
+
+  .simil-progress.is-pinned .simil-editor-actions.is-compact {
+    justify-content: flex-start;
+  }
+}
+
+
+/* ============================================================
+   AJUSTE DE LARGURA — PRÉVIA A4 SEM ROLAGEM HORIZONTAL
+   - aproveita a largura liberada pela sidebar principal recolhida;
+   - reduz a coluna do formulário e amplia a pré-visualização;
+   - aproxima o conteúdo das bordas da área útil;
+   - cria respiro abaixo da barra de progresso fixa.
+   ============================================================ */
+
+/* Somente enquanto o modo de pré-visualização estiver ativo. */
+.app-shell:has(.simil-editor.is-preview-mode) .page-content {
+  width: 100%;
+  max-width: none;
+  padding: 22px 12px 18px;
+}
+
+.app-shell:has(.simil-editor.is-preview-mode) .app-main {
+  min-width: 0;
+}
+
+.simil-editor-workspace.has-live-preview {
+  grid-template-columns:
+    52px
+    minmax(300px, 0.72fr)
+    minmax(0, 1.28fr);
+  column-gap: 10px;
+  row-gap: 14px;
+  width: 100%;
+  max-width: none;
+}
+
+/* Respiro adicional apenas quando a barra está fixa no topo. */
+.simil-editor.is-preview-mode .simil-progress.is-pinned + .simil-editor-workspace {
+  margin-top: 18px;
+}
+
+.simil-live-preview {
+  min-width: 0;
+  width: 100%;
+}
+
+/* O painel não cria uma barra horizontal: o componente mede e ajusta
+   o zoom do A4 à largura interna disponível. */
+.simil-live-preview .simil-document-preview-scroll {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  overflow-x: hidden !important;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.simil-live-preview .simil-document-preview-scroll > #preview {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: none !important;
+  margin: 0 auto;
+  transform-origin: top center;
+}
+
+/* O formulário encolhe sem mexer nos componentes dos campos.
+   Os filhos já usam minmax(0,1fr) e mantêm suas máscaras/validações. */
+.simil-editor-workspace.has-live-preview .simil-editor-form {
+  min-width: 0;
+}
+
+@media (max-width: 1120px) {
+  .app-shell:has(.simil-editor.is-preview-mode) .page-content {
+    padding: 18px 12px 16px;
+  }
+
+  .simil-editor-workspace.has-live-preview {
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .simil-editor.is-preview-mode .simil-progress.is-pinned + .simil-editor-workspace {
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell:has(.simil-editor.is-preview-mode) .page-content {
+    padding: 14px 10px 14px;
+  }
+
+  .simil-editor-workspace.has-live-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .simil-live-preview .simil-document-preview-scroll {
+    padding: 6px;
+  }
+}
+
+/* ============================================================
+   SIMIL — MODO DE TELA CHEIA DO EDITOR
+   Oculta a navegação geral do HMHub e mantém o editor completo.
+   ============================================================ */
+
+/* O modo de tela cheia é aplicado ao editor inteiro, não apenas à prévia. */
+body:has(.simil-editor.is-fullscreen) {
+  overflow: hidden !important;
+}
+
+.app-shell:has(.simil-editor.is-fullscreen) {
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+/* Oculta somente a navegação geral do aplicativo. */
+.app-shell:has(.simil-editor.is-fullscreen) > .sidebar,
+.app-shell:has(.simil-editor.is-fullscreen) > .sidebar-backdrop,
+.app-shell:has(.simil-editor.is-fullscreen) .app-main > .topbar,
+.app-shell:has(.simil-editor.is-fullscreen) .app-main > .app-footer {
+  display: none !important;
+}
+
+/* Remove a margem reservada pela sidebar e entrega toda a viewport ao editor. */
+.app-shell:has(.simil-editor.is-fullscreen) .app-main {
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin-left: 0 !important;
+  overflow: hidden;
+}
+
+.app-shell:has(.simil-editor.is-fullscreen) .page-content {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+/* Painel principal: rolagem fica dentro do editor em tela cheia. */
+.simil-editor.is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2000 !important;
+
+  display: flex;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh;
+
+  margin: 0 !important;
+  padding: 14px 20px 22px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+
+  background: var(--canvas, #f8f9ff);
+}
+
+/* Os textos de apresentação do editor somem; os campos e as seções ficam. */
+.simil-editor.is-fullscreen .simil-editor-heading {
+  display: none !important;
+}
+
+/* A barra de progresso permanece compacta desde o início e concentra ações. */
+.simil-editor.is-fullscreen .simil-progress.is-pinned {
+  position: sticky !important;
+  top: 10px !important;
+  z-index: 80;
+  flex: 0 0 auto;
+  margin-bottom: 8px;
+}
+
+.simil-editor.is-fullscreen .simil-progress.is-pinned .simil-progress-main {
+  flex: 1 1 34%;
+  width: auto;
+  max-width: none;
+  min-width: 150px;
+}
+
+.simil-editor.is-fullscreen .simil-progress.is-pinned .simil-editor-actions.is-compact {
+  flex: 1 1 66%;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.simil-editor.is-fullscreen .simil-editor-actions.is-compact .button,
+.simil-editor.is-fullscreen .simil-editor-actions.is-compact .simil-draft-status {
+  min-height: 32px;
+  font-size: 10px;
+}
+
+/* Evita que a primeira seção fique encostada na barra compacta. */
+.simil-editor.is-fullscreen .simil-editor-workspace {
+  margin-top: 8px;
+}
+
+/* Com a prévia ativa, maximiza o espaço do formulário e do documento. */
+.simil-editor.is-fullscreen .simil-editor-workspace.has-live-preview {
+  grid-template-columns: 52px minmax(280px, 0.72fr) minmax(0, 1.28fr);
+  column-gap: 12px;
+}
+
+.simil-editor.is-fullscreen .simil-live-preview {
+  top: 12px;
+}
+
+/* ------------------------------------------------------------
+   MODAL DE CONFIRMAÇÃO — LIMPAR FORMULÁRIO
+   ------------------------------------------------------------ */
+
+.simil-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(13, 28, 46, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.simil-confirm-dialog {
+  width: min(460px, 100%);
+  padding: 24px;
+  border: 1px solid #e1e8e5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(13, 28, 46, 0.22);
+}
+
+.simil-confirm-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  color: #b42318;
+  background: #fef0ef;
+}
+
+.simil-confirm-dialog h2 {
+  margin: 0;
+  color: #172b25;
+  font-family: "Wix Madefor Display", sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.simil-confirm-dialog p {
+  margin: 9px 0 0;
+  color: #66736e;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.simil-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 23px;
+}
+
+.simil-confirm-danger {
+  color: #fff;
+  border-color: #b42318;
+  background: #b42318;
+}
+
+.simil-confirm-danger:hover {
+  background: #941f16;
+}
+
+.simil-confirm-danger:focus-visible,
+.simil-confirm-dialog button:focus-visible {
+  outline: 2px solid #418fde;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1120px) {
+  .simil-editor.is-fullscreen {
+    padding: 12px 14px 18px;
+  }
+
+  .simil-editor.is-fullscreen .simil-progress.is-pinned {
+    align-items: center;
+  }
+
+  .simil-editor.is-fullscreen .simil-progress.is-pinned .simil-progress-main {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .simil-editor.is-fullscreen .simil-progress.is-pinned .simil-editor-actions.is-compact {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+
+  .simil-editor.is-fullscreen .simil-editor-workspace.has-live-preview {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .simil-editor.is-fullscreen .simil-live-preview {
+    grid-column: 1 / -1;
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .simil-editor.is-fullscreen {
+    padding: 8px 9px 14px;
+  }
+
+  .simil-editor.is-fullscreen .simil-editor-actions.is-compact {
+    justify-content: flex-start;
+  }
+
+  .simil-editor.is-fullscreen .simil-editor-workspace.has-live-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .simil-editor.is-fullscreen .simil-editor-workspace.has-live-preview .simil-section-sidebar {
+    position: static !important;
+    width: 100%;
+  }
+
+  .simil-editor.is-fullscreen .simil-editor-workspace.has-live-preview .simil-section-sidebar.is-compact nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simil-confirm-dialog,
+  .simil-confirm-backdrop {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}
+
+/* Mantém a navegação das seções abaixo da barra compacta, sem criar faixas. */
+.simil-editor.is-progress-pinned:not(.is-fullscreen) .simil-section-sidebar {
+  position: sticky !important;
+  top: 156px !important;
+  align-self: start;
+}
+
+/* Em tela cheia, a barra compacta começa próxima ao topo da viewport; a
+   navegação acompanha esse novo referencial e continua abaixo dela. */
+.simil-editor.is-fullscreen .simil-section-sidebar {
+  position: sticky !important;
+  top: 72px !important;
+  align-self: start;
+}
+
+.simil-editor.is-fullscreen .simil-section-sidebar.is-compact {
+  top: 72px !important;
+}
+
+/* ============================================================
+   SIMIL — BARRA DE PROGRESSO COM AÇÕES EM UMA ÚNICA LINHA
+   ============================================================ */
+
+/* Impede quebra de linha na barra compacta */
+.simil-editor .simil-progress.is-pinned {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Reduz o espaço ocupado pelo progresso de 60% para 30% */
+.simil-editor .simil-progress.is-pinned .simil-progress-main {
+  flex: 0 1 30% !important;
+  width: 30% !important;
+  max-width: 30% !important;
+  min-width: 100px !important;
+}
+
+/* Reserva 70% para os botões */
+.simil-editor .simil-progress.is-pinned .simil-editor-actions.is-compact {
+  display: flex !important;
+  flex: 1 1 70% !important;
+  min-width: 0;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.simil-editor .simil-progress.is-pinned
+  .simil-editor-actions.is-compact::-webkit-scrollbar {
+  display: none;
+}
+
+/* Nenhum botão pode ser enviado para uma segunda linha */
+.simil-editor .simil-editor-actions.is-compact > * {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* Botões mais compactos para aproveitar melhor o espaço */
+.simil-editor .simil-editor-actions.is-compact .button {
+  min-height: 29px;
+  padding: 0 7px;
+  font-size: 8px;
+}
+
+/* Indicador de rascunho também mais compacto */
+.simil-editor .simil-editor-actions.is-compact .simil-draft-status {
+  min-height: 29px;
+  padding: 0 7px;
+  font-size: 8px;
+}
+
+/* Preserva a mesma proporção em tela cheia */
+.simil-editor.is-fullscreen .simil-progress.is-pinned .simil-progress-main {
+  flex: 0 1 30% !important;
+  width: 30% !important;
+  max-width: 30% !important;
+}
+
+.simil-editor.is-fullscreen .simil-progress.is-pinned
+  .simil-editor-actions.is-compact {
+  flex: 1 1 70% !important;
+  flex-wrap: nowrap !important;
+}
+
+/* ============================================================
+   SIMIL — BARRA DE PROGRESSO FIXA NA BORDA SUPERIOR
+   Modo de tela cheia
+   ============================================================ */
+
+.simil-editor.is-fullscreen {
+  padding-top: 0 !important;
+}
+
+.simil-editor.is-fullscreen .simil-progress.is-pinned {
+  position: sticky !important;
+  top: 0 !important;
+
+  margin-top: 0 !important;
+  margin-bottom: 8px;
+
+  z-index: 9999 !important;
+
+  /* Fundo totalmente opaco: nenhum conteúdo aparece por trás. */
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+
+  box-shadow: 0 4px 14px rgba(13, 28, 46, 0.09);
+  isolation: isolate;
+}
+
+/* Garante a mesma posição em tablets e celulares. */
+@media (max-width: 1120px) {
+  .simil-editor.is-fullscreen {
+    padding-top: 0 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .simil-editor.is-fullscreen {
+    padding-top: 0 !important;
+  }
+}
