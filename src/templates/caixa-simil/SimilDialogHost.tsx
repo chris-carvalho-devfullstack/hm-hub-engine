@@ -123,13 +123,13 @@ function MatriculaDialog({
   onClose: () => void;
 }) {
   const matricula = getEditorMatricula(state);
-  const fields: { id: keyof MatriculaState; label: string; placeholder?: string }[] = [
+  const fields: { id: keyof MatriculaState; label: string; placeholder?: string; inputMode?: "text" | "numeric" }[] = [
     { id: "numero", label: "Número da matrícula" },
     { id: "oficio", label: "Ofício" },
     { id: "uf", label: "UF", placeholder: "Ex.: MG" },
     { id: "cartorio", label: "Cartório" },
     { id: "comarca", label: "Comarca" },
-    { id: "data", label: "Data", placeholder: "DD/MM/AAAA" },
+    { id: "data", label: "Data" },
     { id: "cnm", label: "Código Nacional de Matrícula (CNM)" },
   ];
 
@@ -146,9 +146,12 @@ function MatriculaDialog({
             {item.label}
             <input
               className={inputClassName}
+              type={item.id === "data" ? "date" : "text"}
+              inputMode={item.id === "uf" ? "text" : undefined}
               value={matricula[item.id] ?? ""}
               placeholder={item.placeholder}
               maxLength={item.id === "uf" ? 2 : undefined}
+              style={item.id === "uf" ? { textTransform: "uppercase" } : undefined}
               onChange={(event) => dispatch({ type: "matricula/changed", fieldId: item.id, value: event.currentTarget.value })}
             />
           </label>
@@ -263,13 +266,15 @@ function CountDialog({
             {item.label}
             <input
               className={inputClassName}
-              type="number"
-              min={0}
-              step={1}
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={16}
               value={isPavements ? pavements[item.key as keyof PavementControlValues] : garages[item.key as keyof GarageControlValues]}
               onChange={(event) => {
-                if (isPavements) setPavements({ ...pavements, [item.key]: event.currentTarget.value });
-                else setGarages({ ...garages, [item.key]: event.currentTarget.value });
+                const value = event.currentTarget.value.replace(/\D/g, "");
+                if (isPavements) setPavements({ ...pavements, [item.key]: value });
+                else setGarages({ ...garages, [item.key]: value });
                 setError("");
               }}
             />
@@ -324,7 +329,18 @@ function DivisionDialog({
         {divisionRooms.map((room) => (
           <label className="flex items-center justify-between gap-3 rounded-md border border-[#e5ebe9] px-3 py-2 text-xs text-[#46544f]" key={room}>
             <span>{room}</span>
-            <input className={`${inputClassName} mt-0 w-20 shrink-0`} type="number" min={0} step={1} value={quantities[room] ?? ""} onChange={(event) => { setQuantities({ ...quantities, [room]: event.currentTarget.value }); setError(""); }} />
+            <input
+              className={`${inputClassName} mt-0 w-20 shrink-0`}
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={16}
+              value={quantities[room] ?? ""}
+              onChange={(event) => {
+                setQuantities({ ...quantities, [room]: event.currentTarget.value.replace(/\D/g, "") });
+                setError("");
+              }}
+            />
           </label>
         ))}
       </div>
