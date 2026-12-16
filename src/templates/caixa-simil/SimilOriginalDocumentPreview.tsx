@@ -60,7 +60,7 @@ export function buildSimilOriginalPreviewHtml(embedded = false): string {
       .hmhub-preview-toolbar .secondary {
         background: #536b7b;
       }
-      ${embedded ? ".hmhub-preview-toolbar .secondary { display: none !important; }" : ""}
+      ${embedded ? ".hmhub-preview-toolbar { display: none !important; }" : ""}
       html, body {
         min-width: 0 !important;
         margin: 0 !important;
@@ -100,7 +100,7 @@ export function buildSimilOriginalPreviewHtml(embedded = false): string {
           padding: 0 !important;
           background: #fff !important;
         }
-        .toolbar, .form-panel {
+        .toolbar, .form-panel, .hmhub-preview-toolbar {
           display: none !important;
         }
         .app, .preview, #preview {
