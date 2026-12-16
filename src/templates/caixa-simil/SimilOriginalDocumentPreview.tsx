@@ -36,6 +36,30 @@ function createPayload(
 export function buildSimilOriginalPreviewHtml(): string {
   const overrides = `
     <style id="hmhub-original-preview-overrides">
+      .hmhub-preview-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 999999;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 10px 16px;
+        border-bottom: 1px solid #c9d1d7;
+        background: rgba(255,255,255,.96);
+        font: 12px Arial, sans-serif;
+      }
+      .hmhub-preview-toolbar button {
+        border: 0;
+        border-radius: 4px;
+        padding: 9px 13px;
+        color: #fff;
+        background: #001E62;
+        font: bold 12px Arial, sans-serif;
+        cursor: pointer;
+      }
+      .hmhub-preview-toolbar .secondary {
+        background: #536b7b;
+      }
       html, body {
         min-width: 0 !important;
         margin: 0 !important;
@@ -142,13 +166,27 @@ export function buildSimilOriginalPreviewHtml(): string {
     </script>
   `;
 
+  const bodyOpenEnd = originalSimilHtml.toLowerCase().indexOf("<body");
+  const bodyTagEnd = bodyOpenEnd >= 0
+    ? originalSimilHtml.indexOf(">", bodyOpenEnd)
+    : -1;
   const bodyClose = originalSimilHtml.toLowerCase().lastIndexOf("</body>");
-  if (bodyClose < 0) {
-    throw new Error("O HTML de referência SIMIL não contém o fechamento do body.");
+
+  if (bodyTagEnd < 0 || bodyClose < 0) {
+    throw new Error("O HTML de referência SIMIL não contém a estrutura body esperada.");
   }
 
+  const previewToolbar = `
+    <div class="hmhub-preview-toolbar">
+      <button type="button" onclick="window.print()">Imprimir / Salvar PDF</button>
+      <button type="button" class="secondary" onclick="window.close()">Fechar pré-visualização</button>
+    </div>
+  `;
+
   return (
-    originalSimilHtml.slice(0, bodyClose) +
+    originalSimilHtml.slice(0, bodyTagEnd + 1) +
+    previewToolbar +
+    originalSimilHtml.slice(bodyTagEnd + 1, bodyClose) +
     overrides +
     bridge +
     originalSimilHtml.slice(bodyClose)
@@ -206,7 +244,22 @@ export function SimilOriginalDocumentPreview({
   };
 
   useEffect(() => {
+    const frame = frameRef.current;
+
+    function handlePreviewReady(event: MessageEvent) {
+      if (!frame?.contentWindow) return;
+      if (event.source !== frame.contentWindow) return;
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type !== "hmhub-simil-preview-ready") return;
+      sendPayload();
+    }
+
+    window.addEventListener("message", handlePreviewReady);
     sendPayload();
+
+    return () => {
+      window.removeEventListener("message", handlePreviewReady);
+    };
   }, [values, photos]);
 
   return (
