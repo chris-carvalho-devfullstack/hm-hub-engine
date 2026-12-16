@@ -57,9 +57,7 @@ const inputClassName =
 
 function toText(value: JsonValue | undefined): string {
   if (value === undefined || value === null) return "";
-  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-    return String(value);
-  }
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return String(value);
   if (Array.isArray(value)) return value.map((item) => toText(item)).join(", ");
   return "";
 }
@@ -68,21 +66,16 @@ function isFieldVisible(field: SimilFieldDefinition, values: SimilFormState): bo
   if (field.hidden) return false;
   const condition = field.visibleWhen;
   if (!condition) return true;
-
   const current = values[condition.fieldId];
   switch (condition.operator) {
-    case "equals":
-      return current === condition.value;
-    case "notEquals":
-      return current !== condition.value;
+    case "equals": return current === condition.value;
+    case "notEquals": return current !== condition.value;
     case "includes":
       return Array.isArray(current)
         ? current.includes(condition.value as JsonValue)
         : typeof current === "string" && current.includes(String(condition.value ?? ""));
-    case "notEmpty":
-      return current !== undefined && current !== null && String(current).trim() !== "";
-    default:
-      return true;
+    case "notEmpty": return current !== undefined && current !== null && String(current).trim() !== "";
+    default: return true;
   }
 }
 
@@ -98,28 +91,79 @@ function FieldShell({
   children: ReactNode;
 }) {
   return (
-    <div
-      className="min-w-0"
-      style={{ gridColumn: field.layout?.fullWidth ? "1 / -1" : undefined }}
-    >
+    <div className="min-w-0" style={{ gridColumn: field.layout?.fullWidth ? "1 / -1" : undefined }}>
       {targetId ? (
         <label className="block text-xs font-semibold text-[#34423e]" htmlFor={targetId}>
-          {field.label}
-          {field.required ? <span className="ml-1 text-red-600">*</span> : null}
+          {field.label}{field.required ? <span className="ml-1 text-red-600">*</span> : null}
         </label>
       ) : (
         <p className="text-xs font-semibold text-[#34423e]">
-          {field.label}
-          {field.required ? <span className="ml-1 text-red-600">*</span> : null}
+          {field.label}{field.required ? <span className="ml-1 text-red-600">*</span> : null}
         </p>
       )}
       {children}
-      {field.description ? (
-        <p className="mt-1 text-[11px] leading-relaxed text-[#788580]">{field.description}</p>
-      ) : null}
+      {field.description ? <p className="mt-1 text-[11px] leading-relaxed text-[#788580]">{field.description}</p> : null}
       {error ? <p className="mt-1 text-xs text-red-700">{error}</p> : null}
     </div>
   );
+}
+
+/** Aplica a máscara incremental mantendo apenas os dígitos de entrada. */
+export function formatSimilOsNumber(raw: string): string {
+  const original = String(raw ?? "").trim();
+  if (!original) return "";
+  const parts = original.split("/");
+  const start = (parts[0] ?? "").replace(/\D/g, "").slice(0, 17);
+  let suffix = "";
+  if (parts.length > 1) {
+    const afterSlash = parts.slice(1).join("/").replace(/\D/g, "");
+    suffix = afterSlash.length >= 4 ? afterSlash.slice(4, 10) : "";
+  } else if (original.replace(/\D/g, "").length > 17) {
+    suffix = original.replace(/\D/g, "").slice(21, 27);
+  }
+
+  let formatted = start.slice(0, 4);
+  if (start.length > 4) formatted += `. ${start.slice(4, 8)}`.replace(". ", ".");
+  if (start.length > 8) formatted += `. ${start.slice(8, 17)}`.replace(". ", ".");
+  if (start.length === 17) {
+    formatted += "/2026";
+    for (let index = 0; index < 3; index += 1) {
+      if (suffix.length > index * 2) formatted += `.${suffix.slice(index * 2, index * 2 + 2)}`;
+    }
+  }
+  return formatted;
+}
+
+function parsePtBrNumber(value: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const normalized = trimmed.includes(",")
+    ? trimmed.replace(/\./g, "").replace(",", ".")
+    : trimmed;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function formatPtBrMoney(value: string): string {
+  const parsed = parsePtBrNumber(value.replace(/^R\$\s?/, ""));
+  return parsed === null ? "" : parsed.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatDateBrInput(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+function isValidDateBr(value: string): boolean {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  if (!match) return false;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 }
 
 function TextControl({
@@ -133,40 +177,92 @@ function TextControl({
   error?: string;
   onChange: (value: string) => void;
 }) {
-  const common = {
-    id: `simil-${field.id}`,
-    className: inputClassName,
-    value,
-    disabled: field.disabled,
-    required: field.required,
-    minLength: field.minLength,
-    maxLength: field.maxLength,
-    "aria-invalid": Boolean(error),
-  };
+  const isOsNumber = field.id === "modeloNo";
+  const isDateBr = field.kind === "dateBR" || field.kind === "date";
+  const isMoney = field.kind === "moneyBR" || field.id === "condominio";
+  const isNumeric = field.kind === "number";
+  const datePickerId = `simil-${field.id}-date-picker`;
+
+  function handleTextChange(next: string) {
+    if (isOsNumber) {
+      onChange(formatSimilOsNumber(next));
+      return;
+    }
+    if (isDateBr) {
+      onChange(formatDateBrInput(next));
+      return;
+    }
+    onChange(next);
+  }
+
+  function handleBlur() {
+    if (isDateBr && value && !isValidDateBr(value)) return;
+    if (isMoney && value.trim()) {
+      const parsed = parsePtBrNumber(value.replace(/^R\$\s?/, ""));
+      if (parsed !== null) onChange(parsed.toFixed(2));
+    }
+  }
 
   return (
     <FieldShell field={field} error={error} targetId={`simil-${field.id}`}>
       {field.kind === "textarea" ? (
         <textarea
-          {...common}
+          id={`simil-${field.id}`}
+          className={inputClassName}
           rows={field.rows ?? 3}
+          value={value}
+          disabled={field.disabled}
+          required={field.required}
+          minLength={field.minLength}
+          maxLength={field.maxLength}
           placeholder={field.placeholder}
+          aria-invalid={Boolean(error)}
           onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.currentTarget.value)}
         />
       ) : (
-        <input
-          {...common}
-          type={field.kind === "number" ? "number" : field.kind === "date" ? "date" : "text"}
-          inputMode={
-            field.inputMode ??
-            (field.kind === "number" || field.kind === "moneyBR" ? "decimal" : undefined)
-          }
-          min={field.min}
-          max={field.max}
-          step={field.step ?? (field.kind === "number" ? "any" : undefined)}
-          placeholder={field.placeholder ?? (field.kind === "dateBR" ? "DD/MM/AAAA" : undefined)}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value)}
-        />
+        <div className={isDateBr ? "flex items-center gap-2" : undefined}>
+          <input
+            id={`simil-${field.id}`}
+            className={inputClassName}
+            type="text"
+            inputMode={field.inputMode ?? (isNumeric ? "decimal" : isOsNumber || isDateBr ? "numeric" : isMoney ? "decimal" : undefined)}
+            value={isMoney && value && !value.startsWith("R$") && !/^[0-9]+(?:[.,][0-9]+)?$/.test(value) ? value : isMoney && value && !value.startsWith("R$") && !/^\d+(?:\.\d{3})*(?:,\d{1,2})?$/.test(value) ? value : isMoney && value && !value.startsWith("R$") && value.includes(".") && !value.includes(",") ? value : isMoney && value && !value.startsWith("R$") && value.includes(",") ? formatPtBrMoney(value) : value}
+            disabled={field.disabled}
+            required={field.required}
+            minLength={field.minLength}
+            maxLength={isOsNumber ? 33 : isDateBr ? 10 : field.maxLength}
+            placeholder={field.placeholder ?? (isOsNumber ? "XXXX.XXXX.XXXXXXXXX/2026.XX.XX.XX" : isDateBr ? "dd/mm/aaaa" : isMoney ? "R$ 0,00" : undefined)}
+            aria-invalid={Boolean(error)}
+            autoComplete="off"
+            onChange={(event: ChangeEvent<HTMLInputElement>) => handleTextChange(event.currentTarget.value)}
+            onBlur={handleBlur}
+            onPaste={isOsNumber ? (event) => {
+              const pasted = event.clipboardData.getData("text");
+              event.preventDefault();
+              onChange(formatSimilOsNumber(pasted));
+            } : undefined}
+          />
+          {isDateBr ? (
+            <>
+              <label htmlFor={datePickerId} className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-md border border-[#bec9c7] bg-white text-[#52635d]" title="Abrir calendário" aria-label="Selecionar data">
+                <span aria-hidden="true">▦</span>
+              </label>
+              <input
+                id={datePickerId}
+                className="sr-only"
+                type="date"
+                tabIndex={-1}
+                aria-label="Selecionar data"
+                onChange={(event) => {
+                  const iso = event.currentTarget.value;
+                  if (!iso) return;
+                  const [year, month, day] = iso.split("-");
+                  onChange(`${day}/${month}/${year}`);
+                }}
+              />
+            </>
+          ) : null}
+        </div>
       )}
     </FieldShell>
   );
@@ -221,7 +317,6 @@ function MultiSelectControl({
       </FieldShell>
     );
   }
-
   const controlId = field.id as SimilMultiSelectId;
   const selection = getSimilMultiSelectState(values, controlId);
   const control = similMultiSelectControls[controlId];
@@ -277,13 +372,11 @@ function CoordinateControl({
           <input
             id={`simil-${field.id}`}
             className={inputClassName}
-            type="number"
+            type="text"
             inputMode="decimal"
-            min={0}
-            step="any"
             value={value}
             disabled={field.disabled}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value.replace(/[^\d.,-]/g, ""))}
           />
           <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-[#788580]">
             {field.component === "degrees" ? "°" : field.component === "minutes" ? "′" : "″"}
@@ -316,7 +409,6 @@ function PhotoGalleryControl({
     const files = Array.from(event.currentTarget.files ?? []);
     event.currentTarget.value = "";
     if (files.length === 0) return;
-
     try {
       const additions = files.map((file, index) => createSimilPhotoAsset({
         id: crypto.randomUUID(),
@@ -340,14 +432,7 @@ function PhotoGalleryControl({
         </div>
         <label className="button button-primary cursor-pointer">
           <Plus size={15} /> Adicionar fotografias
-          <input
-            className="sr-only"
-            id={`simil-${field.id}-upload`}
-            type="file"
-            accept={field.acceptedMimeTypes.join(",")}
-            multiple
-            onChange={handleFiles}
-          />
+          <input className="sr-only" id={`simil-${field.id}-upload`} type="file" accept={field.acceptedMimeTypes.join(",")} multiple onChange={handleFiles} />
         </label>
       </div>
       {ordered.length > 0 ? (
@@ -355,11 +440,7 @@ function PhotoGalleryControl({
           {ordered.map((photo, index) => (
             <article key={photo.id} className="overflow-hidden rounded-md border border-[#e0e8e5] bg-white">
               <div className="aspect-[4/3] bg-[#f0f3f2]">
-                {photo.previewUrl ? (
-                  <img src={photo.previewUrl} alt={photo.caption || `Fotografia ${index + 1}`} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="grid h-full place-items-center text-xs text-[#788580]">Prévia indisponível</div>
-                )}
+                {photo.previewUrl ? <img src={photo.previewUrl} alt={photo.caption || `Fotografia ${index + 1}`} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-xs text-[#788580]">Prévia indisponível</div>}
               </div>
               <div className="p-2.5">
                 <div className="mb-2 flex items-center justify-between text-[10px] font-semibold text-[#65736f]">
@@ -367,29 +448,18 @@ function PhotoGalleryControl({
                   <span>{Math.floor(index / field.maximumPerPage) + 1}ª página</span>
                 </div>
                 <label className="sr-only" htmlFor={`simil-photo-${photo.id}`}>Legenda da fotografia {index + 1}</label>
-                <input
-                  id={`simil-photo-${photo.id}`}
-                  className="w-full rounded border border-[#dce5e2] px-2 py-1.5 text-xs outline-none focus:border-[#004541]"
-                  value={photo.caption}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) => onCaptionChange(photo.id, event.currentTarget.value)}
-                  placeholder="Legenda da fotografia"
-                />
+                <input id={`simil-photo-${photo.id}`} className="w-full rounded border border-[#dce5e2] px-2 py-1.5 text-xs outline-none focus:border-[#004541]" value={photo.caption} onChange={(event: ChangeEvent<HTMLInputElement>) => onCaptionChange(photo.id, event.currentTarget.value)} placeholder="Legenda da fotografia" />
                 <div className="mt-2 flex items-center justify-end gap-1">
                   <button type="button" className="table-action" aria-label="Mover fotografia para cima" disabled={index === 0} onClick={() => onMove(index, index - 1)}><ArrowUp size={14} /></button>
                   <button type="button" className="table-action" aria-label="Mover fotografia para baixo" disabled={index === ordered.length - 1} onClick={() => onMove(index, index + 1)}><ArrowDown size={14} /></button>
-                  <button type="button" className="table-action" aria-label="Excluir fotografia" onClick={() => {
-                    if (photo.file && photo.previewUrl) URL.revokeObjectURL(photo.previewUrl);
-                    onRemove(photo.id);
-                  }}><Trash2 size={14} /></button>
+                  <button type="button" className="table-action" aria-label="Excluir fotografia" onClick={() => { if (photo.file && photo.previewUrl) URL.revokeObjectURL(photo.previewUrl); onRemove(photo.id); }}><Trash2 size={14} /></button>
                 </div>
               </div>
             </article>
           ))}
         </div>
       ) : (
-        <p className="mt-3 rounded-md border border-[#e5ebe9] bg-white px-3 py-5 text-center text-xs text-[#788580]">
-          Nenhuma fotografia adicionada.
-        </p>
+        <p className="mt-3 rounded-md border border-[#e5ebe9] bg-white px-3 py-5 text-center text-xs text-[#788580]">Nenhuma fotografia adicionada.</p>
       )}
     </FieldShell>
   );
@@ -398,7 +468,6 @@ function PhotoGalleryControl({
 export function SimilFieldControl(props: SimilFieldControlProps) {
   const { field, values } = props;
   if (!isFieldVisible(field, values)) return null;
-
   const currentValue = values[field.id] ?? field.defaultValue;
   const error = props.validationErrors?.[field.id];
 
@@ -409,37 +478,13 @@ export function SimilFieldControl(props: SimilFieldControlProps) {
     case "date":
     case "dateBR":
     case "moneyBR":
-      return (
-        <TextControl
-          field={field}
-          value={toText(currentValue)}
-          error={error}
-          onChange={(value) => props.onValueChange(field.id, value)}
-        />
-      );
-
+      return <TextControl field={field} value={toText(currentValue)} error={error} onChange={(value) => props.onValueChange(field.id, value)} />;
     case "select": {
       const options = templateDomains[field.domainKey]?.options ?? [];
-      return (
-        <SelectControl
-          field={field}
-          value={toText(currentValue)}
-          options={options}
-          error={error}
-          onChange={(value) => props.onValueChange(field.id, value)}
-        />
-      );
+      return <SelectControl field={field} value={toText(currentValue)} options={options} error={error} onChange={(value) => props.onValueChange(field.id, value)} />;
     }
-
     case "multiSelect":
-      return (
-        <MultiSelectControl
-          field={field}
-          values={values}
-          onToggle={props.onMultiSelectChange}
-        />
-      );
-
+      return <MultiSelectControl field={field} values={values} onToggle={props.onMultiSelectChange} />;
     case "computed":
       return (
         <FieldShell field={field} error={error} targetId={`simil-${field.id}`}>
@@ -448,51 +493,27 @@ export function SimilFieldControl(props: SimilFieldControlProps) {
           </output>
         </FieldShell>
       );
-
     case "coordinate":
-      return (
-        <CoordinateControl
-          field={field}
-          value={toText(currentValue)}
-          onChange={(value) => props.onCoordinateChange(field.id as CoordinateFieldId, value)}
-        />
-      );
-
+      return <CoordinateControl field={field} value={toText(currentValue)} onChange={(value) => props.onCoordinateChange(field.id as CoordinateFieldId, value)} />;
     case "dialog": {
       const outputId = field.outputFieldId ?? field.id;
       const summary = toText(values[outputId]);
       return (
         <FieldShell field={field} error={error}>
           <div className="mt-1 flex min-h-10 items-center gap-2 rounded-md border border-[#dfe7e4] bg-white p-2">
-            <span className="min-w-0 flex-1 truncate text-xs text-[#65736f]">
-              {summary || "Nenhuma informação preenchida"}
-            </span>
-            <button type="button" className="button button-outline shrink-0" onClick={() => props.onOpenDialog(field)}>
-              <PencilLine size={14} /> Abrir
-            </button>
+            <span className="min-w-0 flex-1 truncate text-xs text-[#65736f]">{summary || "Nenhuma informação preenchida"}</span>
+            <button type="button" className="button button-outline shrink-0" onClick={() => props.onOpenDialog(field)}><PencilLine size={14} /> Abrir</button>
           </div>
         </FieldShell>
       );
     }
-
     case "photoGallery":
-      return (
-        <PhotoGalleryControl
-          field={field}
-          photos={props.photos ?? []}
-          onPhotosAdded={props.onPhotosAdded}
-          onCaptionChange={props.onPhotoCaptionChange}
-          onRemove={props.onPhotoRemove}
-          onMove={props.onPhotoMove}
-        />
-      );
-
+      return <PhotoGalleryControl field={field} photos={props.photos ?? []} onPhotosAdded={props.onPhotosAdded} onCaptionChange={props.onPhotoCaptionChange} onRemove={props.onPhotoRemove} onMove={props.onPhotoMove} />;
     default: {
       const exhaustive: never = field;
       return exhaustive;
     }
   }
 }
-
 
 const templateDomains: Readonly<Record<string, TemplateOptionDomain>> = templateDefinition.domains;
