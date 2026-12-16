@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import {
   ArrowLeft,
   ChevronDown,
@@ -14,6 +14,7 @@ import { Link } from "react-router";
 import { similEditorReducer, createSimilEditorState } from "./editor-state";
 import { SimilFieldControl } from "./SimilFieldControl";
 import { SimilDialogHost } from "./SimilDialogHost";
+import { SimilOriginalDocumentPreview, openSimilOriginalPreviewWindow } from "./SimilOriginalDocumentPreview";
 import { similSections } from "./fields";
 import type {
   DialogFieldDefinition,
@@ -71,148 +72,6 @@ function isFieldVisible(field: SimilFieldDefinition, values: Record<string, Json
   }
 }
 
-function formatPreviewValue(value: JsonValue | undefined): string {
-  if (value === undefined || value === null || value === "") return "—";
-  if (typeof value === "boolean") return value ? "Sim" : "Não";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (Array.isArray(value)) return value.map((item) => formatPreviewValue(item)).join(", ");
-  return Object.entries(value)
-    .map(([key, item]) => `${key}: ${formatPreviewValue(item)}`)
-    .join(" · ");
-}
-
-function openDocumentPreview(
-  sections: readonly TemplateSectionDefinition[],
-  values: Record<string, JsonValue | undefined>,
-  photos: readonly { id: string; caption: string; previewUrl?: string }[],
-) {
-  const popup = window.open("", "_blank");
-  if (!popup) {
-    window.alert("O navegador bloqueou a nova janela. Permita pop-ups para este endereço e tente novamente.");
-    return;
-  }
-
-  const escapeHtml = (value: string) =>
-    value.replace(/[&<>"']/g, (character) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    })[character] ?? character);
-
-  const sectionMarkup = sections.map((section) => {
-    const fields = section.fields.filter((field) => {
-      if (field.hidden) return false;
-      const value = values[field.id];
-      if (field.visibleWhen) {
-        const current = values[field.visibleWhen.fieldId];
-        if (field.visibleWhen.operator === "equals" && current !== field.visibleWhen.value) return false;
-        if (field.visibleWhen.operator === "notEquals" && current === field.visibleWhen.value) return false;
-        if (field.visibleWhen.operator === "notEmpty" && (current === undefined || current === null || String(current).trim() === "")) return false;
-        if (field.visibleWhen.operator === "includes") {
-          const matches = Array.isArray(current)
-            ? current.includes(field.visibleWhen.value as JsonValue)
-            : typeof current === "string" && current.includes(String(field.visibleWhen.value ?? ""));
-          if (!matches) return false;
-        }
-      }
-      return value !== undefined && value !== null && value !== "";
-    });
-
-    if (!fields.length) return "";
-
-    return `
-      <section class="document-section">
-        <h2>${escapeHtml(section.title)}</h2>
-        <div class="document-fields">
-          ${fields.map((field) => `
-            <div class="document-field">
-              <strong>${escapeHtml(field.label)}</strong>
-              <span>${escapeHtml(formatPreviewValue(values[field.id]))}</span>
-            </div>
-          `).join("")}
-        </div>
-      </section>
-    `;
-  }).join("");
-
-  const photoMarkup = photos.length
-    ? `<section class="document-section">
-        <h2>Relatório fotográfico</h2>
-        <div class="photos-grid">
-          ${photos.map((photo, index) => `
-            <figure>
-              ${photo.previewUrl ? `<img src="${escapeHtml(photo.previewUrl)}" alt="Fotografia ${index + 1}">` : ""}
-              <figcaption>${escapeHtml(photo.caption || `Fotografia ${index + 1}`)}</figcaption>
-            </figure>
-          `).join("")}
-        </div>
-      </section>`
-    : "";
-
-  popup.document.write(`<!doctype html>
-    <html lang="pt-BR">
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Pré-visualização — Laudo SIMIL CAIXA</title>
-        <style>
-          :root { --caixa-blue:#001E62; --caixa-orange:#FF7500; --ink:#171717; --line:#343434; }
-          * { box-sizing:border-box; }
-          body { margin:0; padding:24px; background:#e9eef2; color:var(--ink); font-family:Arial,sans-serif; }
-          .toolbar { position:sticky; top:0; z-index:2; display:flex; justify-content:flex-end; margin:-24px -24px 24px; padding:12px 24px; border-bottom:1px solid #c9d1d7; background:rgba(255,255,255,.96); }
-          button { border:0; border-radius:4px; padding:9px 14px; color:white; background:var(--caixa-blue); font-weight:700; cursor:pointer; }
-          main { width:min(100%,210mm); margin:0 auto; }
-          .page { min-height:250mm; margin:0 auto 20px; padding:12mm; background:white; box-shadow:0 2px 14px #0002; }
-          .brand-line { margin:-12mm -12mm 8mm; padding:8mm 12mm 3mm; border-top:7px solid var(--caixa-blue); border-bottom:2px solid var(--caixa-orange); }
-          .brand-name { color:var(--caixa-blue); font-size:22px; font-weight:800; letter-spacing:.3px; }
-          .brand-name span { color:var(--caixa-orange); }
-          .brand-subtitle { margin-top:3px; color:var(--caixa-blue); font-size:9px; font-weight:700; letter-spacing:1px; }
-          .document-title { margin:0 0 3mm; color:var(--caixa-blue); font-size:16px; font-weight:800; }
-          .document-meta { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--line); font-size:9px; }
-          .document-meta div { padding:7px; border-right:1px solid var(--line); }
-          .document-meta div:last-child { border-right:0; }
-          .document-meta strong { display:block; margin-bottom:3px; font-size:8px; }
-          .document-section { margin-top:7mm; break-inside:avoid; }
-          .document-section h2 { margin:0 0 2mm; padding:2mm 2.5mm; color:white; background:var(--caixa-blue); font-size:10px; text-transform:uppercase; }
-          .document-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--line); border-left:1px solid var(--line); }
-          .document-field { min-height:12mm; padding:2mm; border-right:1px solid var(--line); border-bottom:1px solid var(--line); overflow-wrap:anywhere; font-size:9px; }
-          .document-field strong { display:block; margin-bottom:4px; font-size:8px; }
-          .photos-grid { display:grid; grid-template-columns:1fr 1fr; gap:6mm; }
-          figure { margin:0; border:1px solid var(--line); break-inside:avoid; }
-          figure img { display:block; width:100%; height:65mm; object-fit:contain; }
-          figcaption { min-height:9mm; padding:2mm; border-top:1px solid var(--line); font-size:9px; }
-          .notice { margin-top:8mm; padding:3mm; border-left:3px solid var(--caixa-orange); background:#f4f7fa; color:#4b5864; font-size:9px; }
-          @media print { @page {size:A4 portrait;margin:0} body{padding:0;background:white} .toolbar{display:none} .page{width:210mm;min-height:297mm;margin:0;box-shadow:none} }
-          @media(max-width:700px) { body{padding:10px} .document-fields{grid-template-columns:repeat(2,minmax(0,1fr))} .document-meta{grid-template-columns:repeat(2,1fr)} .page{padding:7mm} }
-        </style>
-      </head>
-      <body>
-        <div class="toolbar"><button onclick="window.print()">Imprimir / Salvar PDF</button></div>
-        <main>
-          <article class="page">
-            <header class="brand-line">
-              <div class="brand-name">CAIXA <span>ECONÔMICA FEDERAL</span></div>
-              <div class="brand-subtitle">MODELO SIMIL · UNIDADE ISOLADA CONSTRUÇÃO</div>
-            </header>
-            <h1 class="document-title">LAUDO DE AVALIAÇÃO</h1>
-            <div class="document-meta">
-              <div><strong>Modelo</strong>Simplificado de uso restrito</div>
-              <div><strong>Grupo</strong>Unidade Isolada Construção</div>
-              <div><strong>Grau de sigilo</strong>${escapeHtml(formatPreviewValue(values.sigilo))}</div>
-              <div><strong>OS nº / Versão</strong>${escapeHtml(formatPreviewValue(values.modeloNo))} ${escapeHtml(formatPreviewValue(values.versao))}</div>
-            </div>
-            ${sectionMarkup}
-            ${photoMarkup}
-            <div class="notice">Pré-visualização preliminar. A composição paginada e a equivalência visual integral dependem da implementação do renderizador CAIXA original.</div>
-          </article>
-        </main>
-      </body>
-    </html>`);
-  popup.document.close();
-}
-
 function fieldWidthClass(field: SimilFieldDefinition): string {
   if (field.layout?.fullWidth) return "col-span-1 sm:col-span-2 xl:col-span-6";
 
@@ -240,6 +99,7 @@ export function SimilEditorPage() {
   const [expandedSections, setExpandedSections] = useState<string[]>(editorSections.map((section) => section.id));
   const [previewMode, setPreviewMode] = useState(false);
   const [progressPinned, setProgressPinned] = useState(false);
+  const expandedSectionsBeforePreviewRef = useRef<string[]>(editorSections.map((section) => section.id));
 
   useEffect(() => {
     const handleScroll = () => setProgressPinned(window.scrollY > 170);
@@ -265,6 +125,7 @@ export function SimilEditorPage() {
   }
 
   function enterPreview() {
+    expandedSectionsBeforePreviewRef.current = expandedSections;
     setPreviewMode(true);
     setExpandedSections([]);
     window.dispatchEvent(new CustomEvent("hmhub:sidebar-collapse"));
@@ -273,7 +134,8 @@ export function SimilEditorPage() {
 
   function leavePreview() {
     setPreviewMode(false);
-    setExpandedSections(editorSections.map((section) => section.id));
+    setExpandedSections(expandedSectionsBeforePreviewRef.current);
+    window.dispatchEvent(new CustomEvent("hmhub:sidebar-restore"));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -308,7 +170,7 @@ export function SimilEditorPage() {
               <button type="button" className="button button-secondary" onClick={enterPreview}>
                 <Eye size={16} /> Pré-visualizar nesta página
               </button>
-              <button type="button" className="button button-outline" onClick={() => openDocumentPreview(editorSections, editor.values, editor.photos)}>
+              <button type="button" className="button button-outline" onClick={() => openSimilOriginalPreviewWindow(editor.values, editor.photos)}>
                 <ExternalLink size={15} /> Nova janela
               </button>
               <Link to="/laudos" className="button button-outline">Sair do editor</Link>
@@ -443,77 +305,27 @@ export function SimilEditorPage() {
         <section className="simil-inline-preview">
           <div className="simil-preview-toolbar">
             <div>
-              <span className="simil-preview-eyebrow">DOCUMENTO · CAIXA SIMIL</span>
+              <span className="simil-preview-eyebrow">DOCUMENTO ORIGINAL · CAIXA SIMIL</span>
               <h2>Pré-visualização do laudo</h2>
+              <p>Documento renderizado pelo HTML original, com os dados atuais do formulário.</p>
             </div>
-            <button type="button" className="button button-outline" onClick={() => window.print()}>
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => {
+                const frame = document.querySelector<HTMLIFrameElement>(".simil-original-preview-frame");
+                frame?.contentWindow?.focus();
+                frame?.contentWindow?.print();
+              }}
+            >
               <Printer size={15} /> Imprimir / Salvar PDF
             </button>
           </div>
-
-          <article className="simil-preview-paper">
-            <header className="simil-preview-brand">
-              <div className="simil-caixa-wordmark">
-                <span className="simil-caixa-symbol" aria-hidden="true">✚</span>
-                <span>CAIXA</span>
-              </div>
-              <div className="simil-preview-brand-caption">ECONÔMICA FEDERAL</div>
-            </header>
-
-            <div className="simil-preview-document-heading">
-              <div className="simil-preview-title-line">
-                <strong>LAUDO DE AVALIAÇÃO</strong>
-                <span>nº {formatPreviewValue(editor.values.modeloNo)} {formatPreviewValue(editor.values.versao)}</span>
-              </div>
-              <div className="simil-preview-meta-grid">
-                <div><strong>Modelo</strong><span>Simplificado de uso restrito</span></div>
-                <div><strong>Grupo</strong><span>Unidade Isolada Construção</span></div>
-                <div><strong>Grau de sigilo</strong><span>{formatPreviewValue(editor.values.sigilo)}</span></div>
-                <div><strong>Folha</strong><span>Prévia</span></div>
-              </div>
-            </div>
-
-            {editorSections.map((section) => {
-              const fields = section.fields.filter((field) =>
-                isFieldVisible(field, editor.values) &&
-                editor.values[field.id] !== undefined &&
-                editor.values[field.id] !== null &&
-                editor.values[field.id] !== ""
-              );
-              if (!fields.length) return null;
-              return (
-                <section className="simil-preview-document-section" key={section.id}>
-                  <h3>{section.title}</h3>
-                  <div className="simil-preview-fields">
-                    {fields.map((field) => (
-                      <div className="simil-preview-field" key={field.id}>
-                        <strong>{field.label}</strong>
-                        <span>{formatPreviewValue(editor.values[field.id])}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
-
-            {editor.photos.length ? (
-              <section className="simil-preview-document-section">
-                <h3>Relatório fotográfico</h3>
-                <div className="simil-preview-photo-grid">
-                  {editor.photos.map((photo, index) => (
-                    <figure key={photo.id}>
-                      {photo.previewUrl ? <img src={photo.previewUrl} alt={`Fotografia ${index + 1}`} /> : null}
-                      <figcaption>{photo.caption || `Fotografia ${index + 1}`}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            <p className="simil-preview-disclaimer">
-              Pré-visualização preliminar. A composição paginada e a equivalência visual integral dependem da implementação do renderizador CAIXA original.
-            </p>
-          </article>
+          <SimilOriginalDocumentPreview
+            className="simil-original-preview-frame"
+            values={editor.values}
+            photos={editor.photos}
+          />
         </section>
       )}
 
