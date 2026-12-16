@@ -134,26 +134,57 @@ export function formatSimilOsNumber(raw: string): string {
   return formatted;
 }
 
+
 function parsePtBrNumber(value: string): number | null {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const normalized = trimmed.includes(",")
-    ? trimmed.replace(/\./g, "").replace(",", ".")
-    : trimmed;
-  const parsed = Number(normalized);
-  return Number.isFinite(parsed) ? parsed : null;
+  const normalized = value.trim().replace(/\s/g, "").replace(/^R\$/i, "");
+  if (!normalized) return null;
+
+  let numeric = normalized;
+  if (numeric.includes(",")) {
+    numeric = numeric.replace(/\./g, "").replace(",", ".");
+  } else if ((numeric.match(/\./g) ?? []).length > 1) {
+    numeric = numeric.replace(/\./g, "");
+  }
+
+  const parsed = Number(numeric);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-function formatPtBrMoney(value: string): string {
-  const parsed = parsePtBrNumber(value.replace(/^R\$\s?/, ""));
-  return parsed === null ? "" : parsed.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Máscara de CEP aplicada pelo HTML original: 00.000-000. */
+export function formatSimilCep(raw: string): string {
+  const digits = String(raw ?? "").replace(/\D/g, "").slice(0, 8);
+  if (digits.length > 5) return digits.slice(0, 2) + "." + digits.slice(2, 5) + "-" + digits.slice(5);
+  if (digits.length > 2) return digits.slice(0, 2) + "." + digits.slice(2);
+  return digits;
+}
+
+function formatStoredCurrency(value: string): string {
+  const parsed = parsePtBrNumber(value);
+  return parsed === null
+    ? value
+    : new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(parsed);
+}
+
+function formatStoredMeasurement(value: string): string {
+  const parsed = parsePtBrNumber(value);
+  return parsed === null
+    ? value
+    : parsed.toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
 }
 
 function formatDateBrInput(value: string): string {
   const digits = value.replace(/\D/g, "").slice(0, 8);
   if (digits.length <= 2) return digits;
-  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+  if (digits.length <= 4) return digits.slice(0, 2) + "/" + digits.slice(2);
+  return digits.slice(0, 2) + "/" + digits.slice(2, 4) + "/" + digits.slice(4);
 }
 
 function isValidDateBr(value: string): boolean {
@@ -177,15 +208,31 @@ function TextControl({
   error?: string;
   onChange: (value: string) => void;
 }) {
+  const [isFocused, setIsFocused] = useState(false);
   const isOsNumber = field.id === "modeloNo";
-  const isDateBr = field.kind === "dateBR" || field.kind === "date";
+  const isCep = field.id === "cep";
+  const isDateBr = field.kind === "dateBR";
+  const isNativeDate = field.kind === "date";
   const isMoney = field.kind === "moneyBR" || field.id === "condominio";
+  const isTerrainMeasure = field.id === "areaTerreno" || field.id === "testada";
   const isNumeric = field.kind === "number";
-  const datePickerId = `simil-${field.id}-date-picker`;
+  const datePickerId = "simil-" + field.id + "-date-picker";
+
+  const displayValue = isFocused
+    ? value
+    : isMoney
+      ? formatStoredCurrency(value)
+      : isTerrainMeasure
+        ? formatStoredMeasurement(value)
+        : value;
 
   function handleTextChange(next: string) {
     if (isOsNumber) {
       onChange(formatSimilOsNumber(next));
+      return;
+    }
+    if (isCep) {
+      onChange(formatSimilCep(next));
       return;
     }
     if (isDateBr) {
@@ -195,19 +242,56 @@ function TextControl({
     onChange(next);
   }
 
-  function handleBlur() {
-    if (isDateBr && value && !isValidDateBr(value)) return;
-    if (isMoney && value.trim()) {
-      const parsed = parsePtBrNumber(value.replace(/^R\$\s?/, ""));
-      if (parsed !== null) onChange(parsed.toFixed(2));
+  function handleBlur(event: ChangeEvent<HTMLInputElement>) {
+    setIsFocused(false);
+    const input = event.currentTarget;
+
+    if (isDateBr) {
+      const valid = !value || isValidDateBr(value);
+      input.setCustomValidity(valid ? "" : "Informe uma data válida no formato dd/mm/aaaa.");
+      if (!valid) input.reportValidity();
+      return;
+    }
+
+    if (isMoney) {
+      if (!value.trim()) {
+        input.setCustomValidity("");
+        onChange("");
+        return;
+      }
+      const parsed = parsePtBrNumber(value);
+      if (parsed === null) {
+        input.setCustomValidity("Informe um valor monetário válido e não negativo.");
+        input.reportValidity();
+        return;
+      }
+      input.setCustomValidity("");
+      onChange(parsed.toFixed(2));
+      return;
+    }
+
+    if (isTerrainMeasure) {
+      if (!value.trim()) {
+        input.setCustomValidity("");
+        onChange("");
+        return;
+      }
+      const parsed = parsePtBrNumber(value);
+      if (parsed === null) {
+        input.setCustomValidity("Informe um valor não negativo válido.");
+        input.reportValidity();
+        return;
+      }
+      input.setCustomValidity("");
+      onChange(String(parsed));
     }
   }
 
   return (
-    <FieldShell field={field} error={error} targetId={`simil-${field.id}`}>
+    <FieldShell field={field} error={error} targetId={"simil-" + field.id}>
       {field.kind === "textarea" ? (
         <textarea
-          id={`simil-${field.id}`}
+          id={"simil-" + field.id}
           className={inputClassName}
           rows={field.rows ?? 3}
           value={value}
@@ -219,27 +303,39 @@ function TextControl({
           aria-invalid={Boolean(error)}
           onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.currentTarget.value)}
         />
+      ) : isNativeDate ? (
+        <input
+          id={"simil-" + field.id}
+          className={inputClassName}
+          type="date"
+          value={value}
+          disabled={field.disabled}
+          required={field.required}
+          aria-invalid={Boolean(error)}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value)}
+        />
       ) : (
         <div className={isDateBr ? "flex items-center gap-2" : undefined}>
           <input
-            id={`simil-${field.id}`}
+            id={"simil-" + field.id}
             className={inputClassName}
             type="text"
-            inputMode={field.inputMode ?? (isNumeric ? "decimal" : isOsNumber || isDateBr ? "numeric" : isMoney ? "decimal" : undefined)}
-            value={isMoney && value && !value.startsWith("R$") && !/^[0-9]+(?:[.,][0-9]+)?$/.test(value) ? value : isMoney && value && !value.startsWith("R$") && !/^\d+(?:\.\d{3})*(?:,\d{1,2})?$/.test(value) ? value : isMoney && value && !value.startsWith("R$") && value.includes(".") && !value.includes(",") ? value : isMoney && value && !value.startsWith("R$") && value.includes(",") ? formatPtBrMoney(value) : value}
+            inputMode={field.inputMode ?? (isOsNumber || isCep || isDateBr ? "numeric" : isNumeric || isMoney || isTerrainMeasure ? "decimal" : undefined)}
+            value={displayValue}
             disabled={field.disabled}
             required={field.required}
             minLength={field.minLength}
-            maxLength={isOsNumber ? 33 : isDateBr ? 10 : field.maxLength}
+            maxLength={isOsNumber ? 33 : isCep ? 10 : isDateBr ? 10 : field.maxLength}
             placeholder={field.placeholder ?? (isOsNumber ? "XXXX.XXXX.XXXXXXXXX/2026.XX.XX.XX" : isDateBr ? "dd/mm/aaaa" : isMoney ? "R$ 0,00" : undefined)}
             aria-invalid={Boolean(error)}
             autoComplete="off"
+            onFocus={() => setIsFocused(true)}
             onChange={(event: ChangeEvent<HTMLInputElement>) => handleTextChange(event.currentTarget.value)}
             onBlur={handleBlur}
-            onPaste={isOsNumber ? (event) => {
+            onPaste={isOsNumber || isCep ? (event) => {
               const pasted = event.clipboardData.getData("text");
               event.preventDefault();
-              onChange(formatSimilOsNumber(pasted));
+              onChange(isOsNumber ? formatSimilOsNumber(pasted) : formatSimilCep(pasted));
             } : undefined}
           />
           {isDateBr ? (
@@ -251,13 +347,14 @@ function TextControl({
                 id={datePickerId}
                 className="sr-only"
                 type="date"
+                value={isValidDateBr(value) ? value.split("/").reverse().join("-") : ""}
                 tabIndex={-1}
                 aria-label="Selecionar data"
                 onChange={(event) => {
                   const iso = event.currentTarget.value;
                   if (!iso) return;
-                  const [year, month, day] = iso.split("-");
-                  onChange(`${day}/${month}/${year}`);
+                  const parts = iso.split("-");
+                  onChange(parts[2] + "/" + parts[1] + "/" + parts[0]);
                 }}
               />
             </>
