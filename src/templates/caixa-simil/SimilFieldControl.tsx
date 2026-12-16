@@ -209,8 +209,8 @@ function TextControl({
   onChange: (value: string) => void;
 }) {
   const [isFocused, setIsFocused] = useState(false);
-  const isOsNumber = field.id === "modeloNo";
-  const isCep = field.id === "cep";
+  const isOsNumber = field.inputMask === "similOs";
+  const isCep = field.inputMask === "cep";
   const isDateBr = field.kind === "dateBR";
   const isNativeDate = field.kind === "date";
   const isMoney = field.kind === "moneyBR" || field.id === "condominio";
@@ -237,6 +237,10 @@ function TextControl({
     }
     if (isDateBr) {
       onChange(formatDateBrInput(next));
+      return;
+    }
+    if (isNumeric || isMoney || isTerrainMeasure) {
+      onChange(next.replace(/[^\d.,]/g, ""));
       return;
     }
     onChange(next);
@@ -270,7 +274,7 @@ function TextControl({
       return;
     }
 
-    if (isTerrainMeasure) {
+    if (isTerrainMeasure || isNumeric) {
       if (!value.trim()) {
         input.setCustomValidity("");
         onChange("");
@@ -278,12 +282,12 @@ function TextControl({
       }
       const parsed = parsePtBrNumber(value);
       if (parsed === null) {
-        input.setCustomValidity("Informe um valor não negativo válido.");
+        input.setCustomValidity("Informe um valor numérico não negativo válido.");
         input.reportValidity();
         return;
       }
       input.setCustomValidity("");
-      onChange(String(parsed));
+      if (isTerrainMeasure) onChange(String(parsed));
     }
   }
 
