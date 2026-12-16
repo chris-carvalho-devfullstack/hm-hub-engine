@@ -124,20 +124,20 @@ export function buildSimilOriginalPreviewHtml(): string {
         }
 
         window.addEventListener("message", function (event) {
+          if (event.origin !== window.location.origin) return;
           if (event.source !== window.parent && event.source !== window.opener) return;
           applyHmHubPayload(event.data);
         });
 
-        window.addEventListener("hmhub-simil-preview-ready", function () {
-          if (window.parent !== window) {
-            window.parent.postMessage({ type: "hmhub-simil-preview-ready" }, "*");
-          }
-          if (window.opener) {
-            window.opener.postMessage({ type: "hmhub-simil-preview-ready" }, "*");
-          }
-        });
-
-        window.dispatchEvent(new Event("hmhub-simil-preview-ready"));
+        // O documento só anuncia que está pronto depois de o HTML original
+        // ter definido state, photos, refreshForm, photoList e render.
+        const readyMessage = { type: "hmhub-simil-preview-ready" };
+        if (window.parent !== window) {
+          window.parent.postMessage(readyMessage, "*");
+        }
+        if (window.opener) {
+          window.opener.postMessage(readyMessage, "*");
+        }
       })();
     </script>
   `;
@@ -169,18 +169,22 @@ export function openSimilOriginalPreviewWindow(
 
   const payload = createPayload(values, photos);
 
-  const sendPayload = () => {
-    popup.postMessage(payload, window.location.origin);
-  };
+  function handlePreviewReady(event: MessageEvent) {
+    if (event.source !== popup) return;
+    if (event.origin !== window.location.origin) return;
+    if (event.data?.type !== "hmhub-simil-preview-ready") return;
 
-  popup.addEventListener("load", sendPayload, { once: true });
+    popup.postMessage(payload, window.location.origin);
+    window.removeEventListener("message", handlePreviewReady);
+  }
+
+  // Registra o listener antes de escrever o documento para não perder
+  // o aviso de prontidão enviado pelo HTML original.
+  window.addEventListener("message", handlePreviewReady);
+
   popup.document.open();
   popup.document.write(buildSimilOriginalPreviewHtml());
   popup.document.close();
-
-  // O evento load de document.write varia entre navegadores; esta segunda
-  // tentativa cobre o caso em que o documento já terminou de carregar.
-  window.setTimeout(sendPayload, 350);
 }
 
 export function SimilOriginalDocumentPreview({
