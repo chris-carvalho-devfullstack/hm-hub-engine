@@ -1,0 +1,498 @@
+import { useState, type ChangeEvent, type ReactNode } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  FileImage,
+  PencilLine,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import {
+  getSimilMultiSelectState,
+  similMultiSelectControls,
+  type SimilMultiSelectId,
+} from "./multiselects";
+import {
+  createSimilPhotoAsset,
+  getSimilPhotoPageCount,
+  normalizeSimilPhotoOrder,
+  type SimilPhotoAsset,
+} from "./photos";
+import { caixaSimilTemplate as templateDefinition } from "./definition";
+import type {
+  CoordinateFieldDefinition,
+  DialogFieldDefinition,
+  JsonValue,
+  MultiSelectFieldDefinition,
+  PhotoGalleryFieldDefinition,
+  SelectFieldDefinition,
+  SimilFieldDefinition,
+  SimilFormState,
+  TextFieldDefinition,
+  TemplateOptionDomain,
+} from "./types";
+import type { CoordinateFieldId } from "./coordinates";
+
+export interface SimilFieldControlProps {
+  readonly field: SimilFieldDefinition;
+  readonly values: SimilFormState;
+  readonly photos?: readonly SimilPhotoAsset[];
+  readonly validationErrors?: Readonly<Record<string, string>>;
+  readonly onValueChange: (fieldId: string, value: JsonValue | undefined) => void;
+  readonly onCoordinateChange: (fieldId: CoordinateFieldId, value: string) => void;
+  readonly onMultiSelectChange: (
+    controlId: SimilMultiSelectId,
+    option: string,
+    checked: boolean,
+  ) => void;
+  readonly onOpenDialog: (field: DialogFieldDefinition) => void;
+  readonly onPhotosAdded: (photos: readonly SimilPhotoAsset[]) => void;
+  readonly onPhotoCaptionChange: (photoId: string, caption: string) => void;
+  readonly onPhotoRemove: (photoId: string) => void;
+  readonly onPhotoMove: (fromIndex: number, toIndex: number) => void;
+}
+
+const inputClassName =
+  "mt-1 block w-full rounded-md border border-[#bec9c7] bg-white px-3 py-2 text-sm text-[#0d1c2e] shadow-sm outline-none transition focus:border-[#004541] focus:ring-2 focus:ring-[#004541]/15 disabled:cursor-not-allowed disabled:bg-[#f3f5f5] disabled:text-[#75817d]";
+
+function toText(value: JsonValue | undefined): string {
+  if (value === undefined || value === null) return "";
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  if (Array.isArray(value)) return value.map((item) => toText(item)).join(", ");
+  return "";
+}
+
+function isFieldVisible(field: SimilFieldDefinition, values: SimilFormState): boolean {
+  if (field.hidden) return false;
+  const condition = field.visibleWhen;
+  if (!condition) return true;
+
+  const current = values[condition.fieldId];
+  switch (condition.operator) {
+    case "equals":
+      return current === condition.value;
+    case "notEquals":
+      return current !== condition.value;
+    case "includes":
+      return Array.isArray(current)
+        ? current.includes(condition.value as JsonValue)
+        : typeof current === "string" && current.includes(String(condition.value ?? ""));
+    case "notEmpty":
+      return current !== undefined && current !== null && String(current).trim() !== "";
+    default:
+      return true;
+  }
+}
+
+function FieldShell({
+  field,
+  error,
+  targetId,
+  children,
+}: {
+  field: SimilFieldDefinition;
+  error?: string;
+  targetId?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className="min-w-0"
+      style={{ gridColumn: field.layout?.fullWidth ? "1 / -1" : undefined }}
+    >
+      {targetId ? (
+        <label className="block text-xs font-semibold text-[#34423e]" htmlFor={targetId}>
+          {field.label}
+          {field.required ? <span className="ml-1 text-red-600">*</span> : null}
+        </label>
+      ) : (
+        <p className="text-xs font-semibold text-[#34423e]">
+          {field.label}
+          {field.required ? <span className="ml-1 text-red-600">*</span> : null}
+        </p>
+      )}
+      {children}
+      {field.description ? (
+        <p className="mt-1 text-[11px] leading-relaxed text-[#788580]">{field.description}</p>
+      ) : null}
+      {error ? <p className="mt-1 text-xs text-red-700">{error}</p> : null}
+    </div>
+  );
+}
+
+function TextControl({
+  field,
+  value,
+  error,
+  onChange,
+}: {
+  field: TextFieldDefinition;
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  const common = {
+    id: `simil-${field.id}`,
+    className: inputClassName,
+    value,
+    disabled: field.disabled,
+    required: field.required,
+    minLength: field.minLength,
+    maxLength: field.maxLength,
+    "aria-invalid": Boolean(error),
+  };
+
+  return (
+    <FieldShell field={field} error={error} targetId={`simil-${field.id}`}>
+      {field.kind === "textarea" ? (
+        <textarea
+          {...common}
+          rows={field.rows ?? 3}
+          placeholder={field.placeholder}
+          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.currentTarget.value)}
+        />
+      ) : (
+        <input
+          {...common}
+          type={field.kind === "number" ? "number" : field.kind === "date" ? "date" : "text"}
+          inputMode={
+            field.inputMode ??
+            (field.kind === "number" || field.kind === "moneyBR" ? "decimal" : undefined)
+          }
+          min={field.min}
+          max={field.max}
+          step={field.step ?? (field.kind === "number" ? "any" : undefined)}
+          placeholder={field.placeholder ?? (field.kind === "dateBR" ? "DD/MM/AAAA" : undefined)}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value)}
+        />
+      )}
+    </FieldShell>
+  );
+}
+
+function SelectControl({
+  field,
+  value,
+  options,
+  error,
+  onChange,
+}: {
+  field: SelectFieldDefinition;
+  value: string;
+  options: readonly string[];
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <FieldShell field={field} error={error} targetId={`simil-${field.id}`}>
+      <select
+        id={`simil-${field.id}`}
+        className={inputClassName}
+        value={value}
+        disabled={field.disabled}
+        required={field.required}
+        aria-invalid={Boolean(error)}
+        onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange(event.currentTarget.value)}
+      >
+        <option value="">Selecione...</option>
+        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select>
+    </FieldShell>
+  );
+}
+
+function MultiSelectControl({
+  field,
+  values,
+  onToggle,
+}: {
+  field: MultiSelectFieldDefinition;
+  values: SimilFormState;
+  onToggle: SimilFieldControlProps["onMultiSelectChange"];
+}) {
+  if (!(field.id in similMultiSelectControls)) {
+    return (
+      <FieldShell field={field}>
+        <p className="mt-1 rounded-md border border-dashed border-[#bec9c7] bg-[#f8faf9] px-3 py-2 text-xs text-[#788580]">
+          Seletor ainda não associado ao catálogo: {field.domainKey}.
+        </p>
+      </FieldShell>
+    );
+  }
+
+  const controlId = field.id as SimilMultiSelectId;
+  const selection = getSimilMultiSelectState(values, controlId);
+  const control = similMultiSelectControls[controlId];
+
+  return (
+    <FieldShell field={field}>
+      <div className="mt-2 grid grid-cols-1 gap-2 rounded-md border border-[#e0e8e5] bg-[#fbfcfc] p-3 sm:grid-cols-2">
+        {control.options.map((option) => (
+          <label key={option} className="flex items-start gap-2 text-xs font-normal text-[#46544f]">
+            <input
+              type="checkbox"
+              className="mt-0.5 accent-[#004541]"
+              checked={selection.selected.includes(option)}
+              disabled={field.disabled}
+              onChange={(event: ChangeEvent<HTMLInputElement>) => onToggle(controlId, option, event.currentTarget.checked)}
+            />
+            <span>{option}</span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-1 text-[11px] text-[#788580]">
+        {selection.selected.length} de {control.options.length} opções selecionadas.
+      </p>
+    </FieldShell>
+  );
+}
+
+function CoordinateControl({
+  field,
+  value,
+  onChange,
+}: {
+  field: CoordinateFieldDefinition;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const options = field.axis === "latitude" ? ["Sul", "Norte"] : ["Oeste", "Leste"];
+  const isHemisphere = field.component === "hemisphere";
+  return (
+    <FieldShell field={field} targetId={`simil-${field.id}`}>
+      {isHemisphere ? (
+        <select
+          id={`simil-${field.id}`}
+          className={inputClassName}
+          value={value || options[0]}
+          disabled={field.disabled}
+          onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange(event.currentTarget.value)}
+        >
+          {options.map((option) => <option key={option} value={option}>{option}</option>)}
+        </select>
+      ) : (
+        <div className="relative">
+          <input
+            id={`simil-${field.id}`}
+            className={inputClassName}
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="any"
+            value={value}
+            disabled={field.disabled}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value)}
+          />
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-[#788580]">
+            {field.component === "degrees" ? "°" : field.component === "minutes" ? "′" : "″"}
+          </span>
+        </div>
+      )}
+    </FieldShell>
+  );
+}
+
+function PhotoGalleryControl({
+  field,
+  photos,
+  onPhotosAdded,
+  onCaptionChange,
+  onRemove,
+  onMove,
+}: {
+  field: PhotoGalleryFieldDefinition;
+  photos: readonly SimilPhotoAsset[];
+  onPhotosAdded: SimilFieldControlProps["onPhotosAdded"];
+  onCaptionChange: SimilFieldControlProps["onPhotoCaptionChange"];
+  onRemove: SimilFieldControlProps["onPhotoRemove"];
+  onMove: SimilFieldControlProps["onPhotoMove"];
+}) {
+  const [uploadError, setUploadError] = useState("");
+  const ordered = normalizeSimilPhotoOrder(photos);
+
+  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = "";
+    if (files.length === 0) return;
+
+    try {
+      const additions = files.map((file, index) => createSimilPhotoAsset({
+        id: crypto.randomUUID(),
+        file,
+        previewUrl: URL.createObjectURL(file),
+        position: ordered.length + index,
+      }));
+      onPhotosAdded(additions);
+      setUploadError("");
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Não foi possível incluir as fotografias.");
+    }
+  }
+
+  return (
+    <FieldShell field={field} error={uploadError} targetId={`simil-${field.id}-upload`}>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-[#b8cbc5] bg-[#f7faf9] p-3">
+        <div className="flex items-center gap-2 text-xs text-[#56645f]">
+          <FileImage size={18} className="text-[#004541]" />
+          <span>{ordered.length} fotografia(s) · {getSimilPhotoPageCount(ordered)} página(s), até {field.maximumPerPage} por página</span>
+        </div>
+        <label className="button button-primary cursor-pointer">
+          <Plus size={15} /> Adicionar fotografias
+          <input
+            className="sr-only"
+            id={`simil-${field.id}-upload`}
+            type="file"
+            accept={field.acceptedMimeTypes.join(",")}
+            multiple
+            onChange={handleFiles}
+          />
+        </label>
+      </div>
+      {ordered.length > 0 ? (
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {ordered.map((photo, index) => (
+            <article key={photo.id} className="overflow-hidden rounded-md border border-[#e0e8e5] bg-white">
+              <div className="aspect-[4/3] bg-[#f0f3f2]">
+                {photo.previewUrl ? (
+                  <img src={photo.previewUrl} alt={photo.caption || `Fotografia ${index + 1}`} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="grid h-full place-items-center text-xs text-[#788580]">Prévia indisponível</div>
+                )}
+              </div>
+              <div className="p-2.5">
+                <div className="mb-2 flex items-center justify-between text-[10px] font-semibold text-[#65736f]">
+                  <span>FOTO {String(index + 1).padStart(2, "0")}</span>
+                  <span>{Math.floor(index / field.maximumPerPage) + 1}ª página</span>
+                </div>
+                <label className="sr-only" htmlFor={`simil-photo-${photo.id}`}>Legenda da fotografia {index + 1}</label>
+                <input
+                  id={`simil-photo-${photo.id}`}
+                  className="w-full rounded border border-[#dce5e2] px-2 py-1.5 text-xs outline-none focus:border-[#004541]"
+                  value={photo.caption}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) => onCaptionChange(photo.id, event.currentTarget.value)}
+                  placeholder="Legenda da fotografia"
+                />
+                <div className="mt-2 flex items-center justify-end gap-1">
+                  <button type="button" className="table-action" aria-label="Mover fotografia para cima" disabled={index === 0} onClick={() => onMove(index, index - 1)}><ArrowUp size={14} /></button>
+                  <button type="button" className="table-action" aria-label="Mover fotografia para baixo" disabled={index === ordered.length - 1} onClick={() => onMove(index, index + 1)}><ArrowDown size={14} /></button>
+                  <button type="button" className="table-action" aria-label="Excluir fotografia" onClick={() => {
+                    if (photo.file && photo.previewUrl) URL.revokeObjectURL(photo.previewUrl);
+                    onRemove(photo.id);
+                  }}><Trash2 size={14} /></button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-3 rounded-md border border-[#e5ebe9] bg-white px-3 py-5 text-center text-xs text-[#788580]">
+          Nenhuma fotografia adicionada.
+        </p>
+      )}
+    </FieldShell>
+  );
+}
+
+export function SimilFieldControl(props: SimilFieldControlProps) {
+  const { field, values } = props;
+  if (!isFieldVisible(field, values)) return null;
+
+  const currentValue = values[field.id] ?? field.defaultValue;
+  const error = props.validationErrors?.[field.id];
+
+  switch (field.kind) {
+    case "text":
+    case "textarea":
+    case "number":
+    case "date":
+    case "dateBR":
+    case "moneyBR":
+      return (
+        <TextControl
+          field={field}
+          value={toText(currentValue)}
+          error={error}
+          onChange={(value) => props.onValueChange(field.id, value)}
+        />
+      );
+
+    case "select": {
+      const options = templateDomains[field.domainKey]?.options ?? [];
+      return (
+        <SelectControl
+          field={field}
+          value={toText(currentValue)}
+          options={options}
+          error={error}
+          onChange={(value) => props.onValueChange(field.id, value)}
+        />
+      );
+    }
+
+    case "multiSelect":
+      return (
+        <MultiSelectControl
+          field={field}
+          values={values}
+          onToggle={props.onMultiSelectChange}
+        />
+      );
+
+    case "computed":
+      return (
+        <FieldShell field={field} error={error} targetId={`simil-${field.id}`}>
+          <output id={`simil-${field.id}`} className="mt-1 block min-h-10 rounded-md border border-[#dfe7e4] bg-[#f2f6f5] px-3 py-2 text-sm font-semibold tabular-nums text-[#004541]">
+            {toText(currentValue) || "—"}{toText(currentValue) && field.unit ? ` ${field.unit}` : ""}
+          </output>
+        </FieldShell>
+      );
+
+    case "coordinate":
+      return (
+        <CoordinateControl
+          field={field}
+          value={toText(currentValue)}
+          onChange={(value) => props.onCoordinateChange(field.id as CoordinateFieldId, value)}
+        />
+      );
+
+    case "dialog": {
+      const outputId = field.outputFieldId ?? field.id;
+      const summary = toText(values[outputId]);
+      return (
+        <FieldShell field={field} error={error}>
+          <div className="mt-1 flex min-h-10 items-center gap-2 rounded-md border border-[#dfe7e4] bg-white p-2">
+            <span className="min-w-0 flex-1 truncate text-xs text-[#65736f]">
+              {summary || "Nenhuma informação preenchida"}
+            </span>
+            <button type="button" className="button button-outline shrink-0" onClick={() => props.onOpenDialog(field)}>
+              <PencilLine size={14} /> Abrir
+            </button>
+          </div>
+        </FieldShell>
+      );
+    }
+
+    case "photoGallery":
+      return (
+        <PhotoGalleryControl
+          field={field}
+          photos={props.photos ?? []}
+          onPhotosAdded={props.onPhotosAdded}
+          onCaptionChange={props.onPhotoCaptionChange}
+          onRemove={props.onPhotoRemove}
+          onMove={props.onPhotoMove}
+        />
+      );
+
+    default: {
+      const exhaustive: never = field;
+      return exhaustive;
+    }
+  }
+}
+
+
+const templateDomains: Readonly<Record<string, TemplateOptionDomain>> = templateDefinition.domains;

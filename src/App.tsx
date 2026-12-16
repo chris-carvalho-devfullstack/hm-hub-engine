@@ -3,6 +3,7 @@ import { AppShell } from "./components/layout/AppShell";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LaudosPage } from "./pages/LaudosPage";
 import { ModulePage } from "./pages/ModulePage";
+import { SimilEditorPage } from "./templates/caixa-simil/SimilEditorPage";
 
 export default function App() {
   return (
@@ -10,18 +11,7 @@ export default function App() {
       <Route element={<AppShell />}>
         <Route index element={<DashboardPage />} />
         <Route path="laudos" element={<LaudosPage />} />
-        <Route
-          path="laudos/novo"
-          element={
-            <ModulePage
-              eyebrow="DOCUMENTOS"
-              title="Novo laudo"
-              description="Selecione um template para iniciar a elaboração de um documento técnico."
-              iconName="file-plus-2"
-              bullets={["Selecionar o template CAIXA SIMIL", "Carregar informações de cadastros existentes", "Iniciar um rascunho com salvamento automático"]}
-            />
-          }
-        />
+        <Route path="laudos/novo" element={<SimilEditorPage />} />
         <Route
           path="templates"
           element={<ModulePage eyebrow="BIBLIOTECA" title="Templates" description="Biblioteca de modelos disponíveis para elaboração de laudos." iconName="files" bullets={["Templates oficiais", "Templates personalizados", "Modelos favoritos e recentes"]} />}
