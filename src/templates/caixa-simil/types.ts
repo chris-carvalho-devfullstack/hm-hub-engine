@@ -104,6 +104,9 @@ export interface TextFieldDefinition
   extends FieldDefinitionBase {
   readonly kind: TextInputKind;
 
+  /** Máscara de entrada explicitamente definida pelo HTML SIMIL. */
+  readonly inputMask?: "similOs" | "cep";
+
   readonly min?: number;
   readonly max?: number;
   readonly step?: number;
