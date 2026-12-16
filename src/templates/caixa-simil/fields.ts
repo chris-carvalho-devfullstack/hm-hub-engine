@@ -224,7 +224,7 @@ function photoGalleryField(): PhotoGalleryFieldDefinition {
  * ============================================================ */
 
 const headerFields: readonly SimilFieldDefinition[] = [
-  textField("modeloNo", "OS nº", "Cabeçalho"),
+  textField("modeloNo", "OS nº", "Cabeçalho", "text", { inputMask: "similOs", inputMode: "numeric", maxLength: 33, placeholder: "XXXX.XXXX.XXXXXXXXX/2026.XX.XX.XX" }),
   textField("versao", "Versão", "Cabeçalho"),
   selectField("sigilo", "Grau de sigilo", "Cabeçalho", "sigilo", {
     defaultValue: "#INTERNO.CAIXA",
@@ -263,7 +263,7 @@ const identificationFields: readonly SimilFieldDefinition[] = [
     "Cadastro Municipal",
     "Introdução / Identificação",
   ),
-  textField("cep", "CEP", "Introdução / Identificação"),
+  textField("cep", "CEP", "Introdução / Identificação", "text", { inputMask: "cep", inputMode: "numeric", maxLength: 10 }),
   // Campos antigos preservados para leitura de projetos JSON legados.
   textField(
     "lat",
