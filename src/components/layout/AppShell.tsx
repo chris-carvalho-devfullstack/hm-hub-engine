@@ -239,6 +239,48 @@ export function AppShell() {
     useState(28);
 
   const scrollTimerRef = useRef<number | null>(null);
+  const sidebarCollapsedRef = useRef(sidebarCollapsed);
+  const mobileOpenRef = useRef(mobileOpen);
+  const sidebarWasExpandedBeforePreviewRef = useRef(false);
+  const mobileWasOpenBeforePreviewRef = useRef(false);
+
+  useEffect(() => {
+    sidebarCollapsedRef.current = sidebarCollapsed;
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    mobileOpenRef.current = mobileOpen;
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    function collapseForIntegratedPreview() {
+      sidebarWasExpandedBeforePreviewRef.current = !sidebarCollapsedRef.current;
+      mobileWasOpenBeforePreviewRef.current = mobileOpenRef.current;
+
+      if (!sidebarCollapsedRef.current) setSidebarCollapsed(true);
+      if (mobileOpenRef.current) setMobileOpen(false);
+    }
+
+    function restoreAfterIntegratedPreview() {
+      if (sidebarWasExpandedBeforePreviewRef.current) {
+        setSidebarCollapsed(false);
+      }
+      if (mobileWasOpenBeforePreviewRef.current) {
+        setMobileOpen(true);
+      }
+
+      sidebarWasExpandedBeforePreviewRef.current = false;
+      mobileWasOpenBeforePreviewRef.current = false;
+    }
+
+    window.addEventListener("hmhub:sidebar-collapse", collapseForIntegratedPreview);
+    window.addEventListener("hmhub:sidebar-restore", restoreAfterIntegratedPreview);
+
+    return () => {
+      window.removeEventListener("hmhub:sidebar-collapse", collapseForIntegratedPreview);
+      window.removeEventListener("hmhub:sidebar-restore", restoreAfterIntegratedPreview);
+    };
+  }, []);
 
   const location = useLocation();
 
