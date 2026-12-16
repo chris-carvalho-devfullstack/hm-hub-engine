@@ -1055,3 +1055,39 @@ kbd { flex: 0 0 auto; padding: 2px 5px; border: 1px solid #e2e7e6; border-radius
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Progresso compacto: somente a porcentagem e a barra permanecem no topo */
+.simil-progress.is-pinned .simil-progress-main {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.simil-progress.is-pinned .simil-progress-label {
+  display: none;
+}
+
+.simil-progress.is-pinned .simil-progress-line {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  order: 2;
+}
+
+.simil-progress.is-pinned .simil-progress-count {
+  min-width: 42px;
+  text-align: right;
+}
+
+.simil-progress.is-pinned .simil-progress-track {
+  flex: 1;
+  min-width: 40px;
+  height: 4px;
+  margin: 0;
+  order: 1;
+}
+
+.simil-progress.is-pinned .simil-progress-hint {
+  display: none;
+}
