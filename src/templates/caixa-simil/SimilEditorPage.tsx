@@ -183,7 +183,10 @@ export function SimilEditorPage() {
         <div className="simil-progress-main">
           <div className="simil-progress-line">
             <span className="simil-progress-label"><ClipboardList size={15} /> {previewMode ? "Preenchimento do laudo" : "Progresso do preenchimento"}</span>
-            <span className="simil-progress-count">{filledFieldCount}/{visibleFields.length} · {completionPercentage}%</span>
+            <span className="simil-progress-count">
+              <span className="simil-progress-count-detail">{filledFieldCount}/{visibleFields.length} · </span>
+              <span>{completionPercentage}%</span>
+            </span>
           </div>
           <div className="simil-progress-track">
             <div className="simil-progress-fill" style={{ width: `${completionPercentage}%` }} />
@@ -208,7 +211,12 @@ export function SimilEditorPage() {
               <a
                 key={section.id}
                 href={`#simil-section-${section.id}`}
-                onClick={() => setActiveSection(section.id)}
+                onClick={() => {
+                  setActiveSection(section.id);
+                  setExpandedSections((current) =>
+                    current.includes(section.id) ? current : [...current, section.id],
+                  );
+                }}
                 className={`flex min-w-0 items-center gap-2 rounded-md px-2.5 py-2 text-left text-[11px] transition-colors ${activeSection === section.id ? "bg-[#e8f1ee] font-semibold text-[#004541]" : "text-[#687772] hover:bg-[#f4f7f6] hover:text-[#34443e]"}`}
               >
                 <span className="grid h-5 w-5 shrink-0 place-items-center rounded border border-current/15 text-[9px] tabular-nums opacity-75">
