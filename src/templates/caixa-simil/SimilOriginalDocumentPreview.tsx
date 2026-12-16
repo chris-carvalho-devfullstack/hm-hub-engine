@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import originalSimilHtml from "../../../design/references/Laudo_SIMIL_Unidade_Isolada_Construcao_Contingencia.html?raw";
 import type { SimilFormState } from "./types";
 import type { SimilPhotoAsset } from "./photos";
@@ -33,7 +33,7 @@ function createPayload(
  * Usa o HTML versionado da CAIXA como renderizador real.
  * A interface HMHub apenas alimenta os valores; não recria o documento.
  */
-export function buildSimilOriginalPreviewHtml(): string {
+export function buildSimilOriginalPreviewHtml(embedded = false): string {
   const overrides = `
     <style id="hmhub-original-preview-overrides">
       .hmhub-preview-toolbar {
@@ -60,6 +60,7 @@ export function buildSimilOriginalPreviewHtml(): string {
       .hmhub-preview-toolbar .secondary {
         background: #536b7b;
       }
+      ${embedded ? ".hmhub-preview-toolbar .secondary { display: none !important; }" : ""}
       html, body {
         min-width: 0 !important;
         margin: 0 !important;
@@ -125,6 +126,8 @@ export function buildSimilOriginalPreviewHtml(): string {
             });
 
             Object.assign(state, payload.values || {});
+            state.grupoModelo = "Unidade Isolada Construção";
+            state.sigilo = state.sigilo || "#INTERNO.CAIXA";
 
             photos.splice(
               0,
@@ -231,9 +234,9 @@ export function SimilOriginalDocumentPreview({
   className,
 }: SimilOriginalDocumentPreviewProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const html = useRef<string>(buildSimilOriginalPreviewHtml());
+  const html = useRef<string>(buildSimilOriginalPreviewHtml(true));
 
-  const sendPayload = () => {
+  const sendPayload = useCallback(() => {
     const frame = frameRef.current;
     if (!frame?.contentWindow) return;
 
@@ -241,7 +244,7 @@ export function SimilOriginalDocumentPreview({
       createPayload(values, photos),
       window.location.origin,
     );
-  };
+  }, [values, photos]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -260,7 +263,7 @@ export function SimilOriginalDocumentPreview({
     return () => {
       window.removeEventListener("message", handlePreviewReady);
     };
-  }, [values, photos]);
+  }, [sendPayload]);
 
   return (
     <iframe
