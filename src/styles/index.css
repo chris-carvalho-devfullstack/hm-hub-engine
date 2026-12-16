@@ -1091,3 +1091,21 @@ kbd { flex: 0 0 auto; padding: 2px 5px; border: 1px solid #e2e7e6; border-radius
 .simil-progress.is-pinned .simil-progress-hint {
   display: none;
 }
+
+
+/* No modo fixo, deixar somente a porcentagem e o trilho de progresso. */
+.simil-progress.is-pinned .simil-progress-count-detail {
+  display: none;
+}
+.simil-progress.is-pinned .simil-progress-count > span:last-child {
+  display: inline;
+  min-width: 38px;
+}
+
+/* A janela de pré-visualização recebe controles próprios; a toolbar de
+   edição original permanece oculta para não expor formulário/ações de edição. */
+@media print {
+  .hmhub-preview-toolbar {
+    display: none !important;
+  }
+}
